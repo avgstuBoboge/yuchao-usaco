@@ -1,0 +1,166 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第1课 · vector与双指针 · 煜朝 USACO</title><style>
+:root{--ink:#20304b;--blue:#34458f;--muted:#65728a;--paper:#f5f6fb;--line:#dce1ee}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Microsoft YaHei",system-ui,sans-serif;line-height:1.65}a{color:var(--blue)}header{padding:16px 4vw;background:white;border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:center;flex-wrap:wrap}header strong{margin-right:auto}button,select,.button{font:inherit;padding:8px 14px;border:1px solid var(--line);background:white;border-radius:5px;color:var(--blue);cursor:pointer;text-decoration:none}button:disabled{opacity:.4;cursor:default}main{max-width:1180px;margin:32px auto;padding:0 24px}.slide{background:white;padding:40px 50px;min-height:590px;border-top:5px solid var(--blue);box-shadow:0 8px 35px #24346a0a}h1{font-size:clamp(25px,3.2vw,40px);line-height:1.25;margin:14px 0 28px}h2{font-size:25px}.meta{color:var(--muted);font-size:14px}.body{white-space:pre-line;font-size:clamp(17px,2vw,25px)}pre{white-space:pre;overflow:auto;background:#f1f3fa;padding:20px;font:clamp(13px,1.45vw,19px)/1.6 Consolas,monospace;border-left:3px solid #9ba9dc}details{margin:18px 0;padding:12px 0;border-top:1px solid var(--line)}summary{cursor:pointer;color:var(--blue);font-weight:600}.answer{white-space:pre-wrap;font:18px/1.7 "Microsoft YaHei",sans-serif;margin:14px 0}.notes{color:var(--muted);font-size:15px}.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0}.nav select{max-width:60%}.progress{height:4px;background:#e1e5f0;margin-top:16px}.progress span{display:block;height:100%;background:var(--blue)}.resources{padding:26px 0}.resources pre{font-size:15px}.tip{padding:16px 20px;border-left:3px solid var(--blue);background:#edf0fa}.all .slide{margin-bottom:26px;min-height:0}.all .nav,.all .progress{display:none}:focus-visible{outline:3px solid #d28a28;outline-offset:3px}footer{color:var(--muted);font-size:13px;padding:30px 0}body:fullscreen{overflow:auto} @media(max-width:650px){main{padding:0 12px;margin:18px auto}.slide{padding:24px 20px;min-height:0}header{gap:8px}.body{font-size:18px}.nav select{max-width:50%;font-size:12px}}@media print{header,.nav,.progress,.resources,.tip,footer{display:none}main{margin:0;max-width:none;padding:0}.slide{display:block!important;box-shadow:none;page-break-after:always;padding:20px;min-height:0}.body{font-size:18px}pre{font-size:14px;white-space:pre-wrap}.notes{display:none}details:not([open]){display:none}h1{font-size:28px}}
+</style></head><body><header><strong>煜朝 USACO · 第1课 · 2小时</strong><a href="./#/lesson/1">返回课程网站</a><button id="view">连续阅读</button><button id="full">全屏投屏</button><button id="print">打印课件</button></header><main><p class="tip">← → 翻页，也可用下方目录跳转。题目先独立尝试，提示/答案按需展开。本节作业待课后反馈后布置。</p><div id="slides"></div><div class="progress"><span id="bar"></span></div><nav class="nav" aria-label="课件翻页"><button id="prev">← 上一页</button><select id="jump" aria-label="选择课件页面"></select><button id="next">下一页 →</button></nav><section class="resources"><h2>完整参考代码</h2><p>每个文件都可独立编译运行。这里是课堂参考资料，尚未布置课后作业。</p><a class="button" href="lesson01-reference-codes.zip" download>下载 C++17 参考代码包（6个文件）</a><details><summary>range_sum.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+// 输入 n q，数组，然后 q 行0下标闭区间 L R。
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n, q; cin &gt;&gt; n &gt;&gt; q;
+    vector&lt;long long&gt; pre(n + 1, 0);
+    for (int i = 0; i &lt; n; ++i) {
+        long long x; cin &gt;&gt; x;
+        pre[i + 1] = pre[i] + x;
+    }
+    while (q--) {
+        int L, R; cin &gt;&gt; L &gt;&gt; R;
+        cout &lt;&lt; pre[R + 1] - pre[L] &lt;&lt; &#x27;\n&#x27;;
+    }
+}
+</code></pre></details><details><summary>vector_sort.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n; cin &gt;&gt; n;
+    vector&lt;long long&gt; a(n);
+    for (auto &amp;x : a) cin &gt;&gt; x;
+    sort(a.begin(), a.end());
+    for (int i = 0; i &lt; n; ++i)
+        cout &lt;&lt; a[i] &lt;&lt; (i + 1 == n ? &#x27;\n&#x27; : &#x27; &#x27;);
+    cout &lt;&lt; a.front() &lt;&lt; &#x27; &#x27; &lt;&lt; a.back() &lt;&lt; &#x27;\n&#x27;;
+}
+</code></pre></details><details><summary>pair_brute.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+long long brute(const vector&lt;long long&gt;&amp; a, long long S) {
+    long long ans = 0;
+    int n = (int)a.size();
+    for (int i = 0; i &lt; n; ++i)
+        for (int j = i + 1; j &lt; n; ++j)
+            if (a[i] + a[j] &lt;= S) ++ans;
+    return ans;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    long long S;
+    cin &gt;&gt; n &gt;&gt; S;
+    vector&lt;long long&gt; a(n);
+    for (auto &amp;x : a) cin &gt;&gt; x;
+    cout &lt;&lt; brute(a, S) &lt;&lt; &quot;\n&quot;;
+}
+</code></pre></details><details><summary>pair_count.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+long long fast(vector&lt;long long&gt; a, long long S) {
+    sort(a.begin(), a.end());
+    int l = 0, r = (int)a.size() - 1;
+    long long ans = 0;
+    while (l &lt; r) {
+        if (a[l] + a[r] &lt;= S) {
+            ans += r - l;
+            ++l;
+        } else {
+            --r;
+        }
+    }
+    return ans;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    long long S;
+    cin &gt;&gt; n &gt;&gt; S;
+    vector&lt;long long&gt; a(n);
+    for (auto &amp;x : a) cin &gt;&gt; x;
+    cout &lt;&lt; fast(a, S) &lt;&lt; &quot;\n&quot;;
+}
+</code></pre></details><details><summary>min_boats.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int minBoats(vector&lt;long long&gt; a, long long S) {
+    sort(a.begin(), a.end());
+    int l = 0, r = (int)a.size() - 1, boats = 0;
+    while (l &lt;= r) {
+        if (l &lt; r &amp;&amp; a[l] + a[r] &lt;= S) ++l;
+        --r;
+        ++boats;
+    }
+    return boats;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    long long S;
+    cin &gt;&gt; n &gt;&gt; S;
+    vector&lt;long long&gt; a(n);
+    for (auto &amp;x : a) cin &gt;&gt; x;
+    cout &lt;&lt; minBoats(a, S) &lt;&lt; &quot;\n&quot;;
+}
+</code></pre></details><details><summary>pair_stress.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+#include &lt;random&gt;
+
+long long brute(const vector&lt;long long&gt;&amp; a, long long S) {
+    long long ans = 0;
+    int n = (int)a.size();
+    for (int i = 0; i &lt; n; ++i)
+        for (int j = i + 1; j &lt; n; ++j)
+            if (a[i] + a[j] &lt;= S) ++ans;
+    return ans;
+}
+long long fast(vector&lt;long long&gt; a, long long S) {
+    sort(a.begin(), a.end());
+    int l = 0, r = (int)a.size() - 1;
+    long long ans = 0;
+    while (l &lt; r) {
+        if (a[l] + a[r] &lt;= S) {
+            ans += r - l;
+            ++l;
+        } else {
+            --r;
+        }
+    }
+    return ans;
+}
+int main() {
+    mt19937 rng(20261127);
+    for (int t = 0; t &lt; 10000; ++t) {
+        int n = 1 + rng() % 10;
+        long long S = 1 + rng() % 20;
+        vector&lt;long long&gt; a(n);
+        for (auto &amp;x : a) x = 1 + rng() % 10;
+        if (brute(a, S) != fast(a, S)) {
+            cout &lt;&lt; n &lt;&lt; &#x27; &#x27; &lt;&lt; S &lt;&lt; &#x27;\n&#x27;;
+            for (auto x : a) cout &lt;&lt; x &lt;&lt; &#x27; &#x27;;
+            cout &lt;&lt; &quot;\nbrute=&quot; &lt;&lt; brute(a,S) &lt;&lt; &quot; fast=&quot; &lt;&lt; fast(a,S) &lt;&lt; &#x27;\n&#x27;;
+            return 1;
+        }
+    }
+    cout &lt;&lt; &quot;10000 random tests passed\n&quot;;
+}
+</code></pre></details><details><summary>教师用课建议</summary><p>主问题未独立完成时，把90–110分钟转为调试与重写，最少船数延后。请记录独立完成程度、耗时、提示和错误类型，再决定课后作业。网页不会自动标记课程完成。</p><p>65小时总计划原按2.5小时划分课次，本页是已确定的2小时实际课堂安排；剩余内容与课时后续调整。</p></details></section><footer>Bob老师课程配套 · 自编课堂题 · 参考答案公开可见，折叠仅用于课堂展示。</footer></main><script>
+const slides=[{"title": "vector 与双指针：把配对问题写对", "body": "程煜朝 · 第1次正式课\nC++17 · 120分钟\n先独立尝试，再核对讲解与代码。", "section": "开场", "time": "0–2分钟", "code": "", "answer": "", "note": "确认编译环境能运行即可。环境排查最多5分钟，必要时使用原有IDE。所有代码使用 using namespace std;。"}, {"title": "今天的课堂路线", "body": "0–15：复测与找错\n15–35：vector 与排序\n35–70：配对计数，暴力到双指针\n70–90：正确性与边界自测\n90–110：最少船数变式\n110–120：口述复盘", "section": "开场", "time": "2–4分钟", "code": "", "answer": "", "note": "若70分钟时主问题仍不能独立实现，把变式时间转为调试与重写。作业根据课后反馈再定。"}, {"title": "摸底 A：闭区间求和哪里错了？", "body": "a 按0下标存储。保证 0 ≤ L ≤ R < n。\n每个元素最大10^9，n最大200000。\n找出问题，给出能暴露问题的测试。", "section": "基础复测", "time": "4–10分钟", "code": "int rangeSum(const int a[], int L, int R) {\n    int ans;\n    for (int i = L; i < R; ++i)\n        ans += a[i];\n    return ans;\n}", "answer": "ans 未初始化；i < R 漏掉右端点；累加器及返回类型应为 long long。\n单点 [5]、L=R=0：应为5。\n[10^9,10^9,10^9] 查询全段：应为3000000000。\n修正：long long ans=0; 循环 i<=R; 函数返回 long long。", "note": "先让学生自行发现类型问题。每发现一处，要求给反例，不只说“开long long”。"}, {"title": "摸底 B：前缀和的边界约定", "body": "定义 pre[k] 为前 k 个元素之和，pre[0]=0。\na = [3,1,4,1,5]\n写出 pre，求闭区间 a[1..3] 之和。\n单次查询与预处理的复杂度分别是多少？", "section": "基础复测", "time": "10–15分钟", "code": "", "answer": "pre=[0,3,4,8,9,14]。\nsum(L,R)=pre[R+1]-pre[L]。\nsum(1,3)=pre[4]-pre[1]=9-3=6。\n预处理 O(n)，每次查询 O(1)，pre 使用 long long。", "note": "复测只核对含义，不展开新前缀和专题。若不会，记录后续补练。"}, {"title": "vector：先确定有多少元素", "body": "vector<long long> a(n) 创建 n 个元素。\n下标从 0 到 n-1，a[n] 越界。\npush_back(x) 在末尾增加一个元素。\nreserve(n) 只预留容量，不会创建 n 个元素。", "section": "vector 与排序", "time": "15–21分钟", "code": "vector<long long> a(n);\nfor (int i = 0; i < n; ++i) cin >> a[i];\n\nvector<long long> b;\nb.push_back(7);\nb.push_back(2); // b.size() == 2", "answer": "", "note": "展示 vector<long long> a(n); 再push_back n次会得到2n个元素。不要把reserve等同resize。"}, {"title": "sort 的结束位置不包含在内", "body": "sort 使用左闭右开区间 [first,last)。\nbegin() 指向第一个元素，end() 指向末尾之后。\n全部排序：sort(a.begin(), a.end())。\n原生数组0下标：sort(a, a+n)。", "section": "vector 与排序", "time": "21–27分钟", "code": "vector<long long> a = {4, 1, 3, 2};\nsort(a.begin(), a.end());\nfor (long long x : a) cout << x << \" \";\n// 输出：1 2 3 4", "answer": "1下标原生数组 a[1..n]：sort(a+1,a+n+1)。\n不要混用“最后一个下标”和“区间结束迭代器”。", "note": "追问：a.end()-1为什么会漏最后一个元素？"}, {"title": "课堂热身：排序并输出极值", "body": "输入 n 和 n 个整数，输出升序序列，再输出最小值和最大值。\n1 ≤ n ≤ 200000，|a[i]| ≤ 10^9。\n输入：5 / 8 2 8 1 3\n输出：1 2 3 8 8 / 1 8\n用 vector<long long>，再测 n=1。", "section": "vector 与排序", "time": "27–35分钟", "code": "", "answer": "先创建n个元素再读入；排序后 a.front()、a.back() 是极值。\n完整可运行代码见参考代码区 vector_sort.cpp。\n时间 O(n log n)，存储数组 O(n)。", "note": "独立编码约5分钟，讲评3分钟。重点观察下标、读入和sort右端点。"}, {"title": "主问题：满足重量上限的配对有多少？", "body": "有 n 头奶牛，第 i 头重量为 a[i]。\n统计 i < j 且 a[i]+a[j] ≤ S 的下标对数。\n每一对独立计数，同一头奶牛可以出现在多对中。\n1 ≤ n ≤ 200000，1 ≤ a[i] ≤ 10^9，1 ≤ S ≤ 2×10^9。\n输入第一行 n S，第二行 n 个重量。输出合法对数。", "section": "配对计数", "time": "35–39分钟", "code": "", "answer": "", "note": "自编课堂题，不标作官方真题。先复述“计数”而不是分组，等重奶牛仍是不同个体。"}, {"title": "样例：相同重量仍是不同个体", "body": "输入\n5 7\n1 2 2 4 6\n\n先列出所有合法下标对，再算答案。\n下标使用0到4。", "section": "配对计数", "time": "39–43分钟", "code": "", "answer": "输出：7。\n合法对：(0,1),(0,2),(0,3),(0,4),(1,2),(1,3),(2,3)。\n两个重量2对应不同下标，不应去重。", "note": "让学生先数，发现同一头奶牛出现在多对中是允许的。"}, {"title": "暴力枚举：每对恰好访问一次", "body": "外层选择 i，内层从 j=i+1 开始。\n避免与自己配对，也避免 (i,j) 和 (j,i) 重复。\n这份程序还可以作为小数据正确性对照。", "section": "配对计数", "time": "43–48分钟", "code": "long long ans = 0;\nfor (int i = 0; i < n; ++i) {\n    for (int j = i + 1; j < n; ++j) {\n        if (a[i] + a[j] <= S) ++ans;\n    }\n}\ncout << ans << \"\\n\";", "answer": "", "note": "a使用vector<long long>。保留暴力版本，不要覆盖文件。"}, {"title": "数据范围决定是否需要优化", "body": "暴力检查 n(n-1)/2 对。\nn=200000 时约有 200 亿对。\n目标：排序 O(n log n)，扫描 O(n)。\n注意：排序加扫描的总复杂度仍是 O(n log n)。", "section": "配对计数", "time": "48–51分钟", "code": "", "answer": "答案最多19999900000，超过32位有符号整数。\n使用 long long ans=0。\n1LL*n*(n-1)/2 会先把乘法提升到64位。", "note": "不承诺每秒固定多少操作，只说明200亿检查对普通竞赛时限不合适。"}, {"title": "排序后，只看未处理区间的两端", "body": "升序数组：[1,2,2,4,6]，S=7。\nl=0，r=4。\n区间 [l,r] 内保留尚未处理的奶牛。\n问题：a[l]+a[r] 合法时，可以一次确定多少对？", "section": "配对计数", "time": "51–54分钟", "code": "", "answer": "对于固定的l，l+1到r都能与它配对。\n一共有 r-l 对。排序不改变奶牛个体或合法对数。", "note": "在纸上圈出l+1到r，避免学生把r-l背成公式。"}, {"title": "两端合法：一次统计 r-l 对", "body": "若 a[l]+a[r] ≤ S，则对每个 l<k≤r：\na[k] ≤ a[r]，所以 a[l]+a[k] ≤ S。\n本轮加入 r-l，并将 l 右移。\nr 留着，因为它还可能参与其他合法对。", "section": "配对计数", "time": "54–56分钟", "code": "if (a[l] + a[r] <= S) {\n    ans += r - l;\n    ++l;\n}", "answer": "", "note": "追问为什么不能同时--r？用[1,2,3]和S=5暴露漏数。"}, {"title": "两端超重：最重者可以排除", "body": "若 a[l]+a[r] > S：\n剩余任意 k≥l 都有 a[k]≥a[l]。\n因此最重的 a[r] 无法与剩余任何另一头配对。\n仅将 r 左移，本轮不增加答案。", "section": "配对计数", "time": "56–58分钟", "code": "else {\n    --r;\n}", "answer": "", "note": "若是a[l]+a[r]>S，移动l不会让和变小。让学生解释而不是记左右。"}, {"title": "手算追踪：每轮排除一个端点", "body": "数组 [1,2,2,4,6]，S=7。\n(l,r)=(0,4)：1+6=7，加4，l=1\n(l,r)=(1,4)：2+6=8，r=3\n(l,r)=(1,3)：2+4=6，加2，l=2\n(l,r)=(2,3)：2+4=6，加1，l=3\nl=r 停止，总计 4+2+1=7。", "section": "配对计数", "time": "58–60分钟", "code": "", "answer": "", "note": "先遮住后三行让学生续写。网页可用下一页前口头追踪。"}, {"title": "独立编码：先不用参考答案", "body": "实现完整读入、排序、双指针和输出。\n要求：long long ans=0，循环条件 l<r。\n每一轮必须移动一个指针。\n先过样例，再测单元素、两个相等元素和超重。", "section": "配对计数", "time": "60–70分钟", "code": "", "answer": "完整参考实现见下一页及参考代码区 pair_count.cpp。\n提示1：只处理[l,r]。提示2：合法时加r-l。提示3：不合法时--r。", "note": "留足10分钟独立编码。分级提示，不立即展示完整程序。若仍困难，90–110分钟继续重写主问题。"}, {"title": "参考核心：配对计数", "body": "a 是 vector<long long>，S 是 long long。\n完整程序可在网页底部查看或下载。", "section": "正确性与自测", "time": "70–73分钟", "code": "sort(a.begin(), a.end());\nint l = 0, r = n - 1;\nlong long ans = 0;\nwhile (l < r) {\n    if (a[l] + a[r] <= S) {\n        ans += r - l;\n        ++l;\n    } else {\n        --r;\n    }\n}\ncout << ans << \"\\n\";", "answer": "", "note": "只在学生尝试后展示。逐行解释，用他自己的代码对照。"}, {"title": "为什么不重不漏，而且一定终止？", "body": "合法分支：统计固定左端点的全部剩余搭档，再移除左端点。\n超重分支：证明右端点没有剩余合法搭档，再移除右端点。\n每对只在某个端点被处理时计数一次。\n每轮 r-l 减少1，因此扫描最多 n-1 轮。", "section": "正确性与自测", "time": "73–77分钟", "code": "", "answer": "循环不变量：区间外端点涉及的合法对已经处理，区间内下标对仍待处理。\n总时间 O(n log n)，数组存储 O(n)，双指针本身额外 O(1)。", "note": "让学生用样例解释一次，再让其脱离样例概括。"}, {"title": "边界测试：先预测，再运行", "body": "n=1，S=10，a=[5]\nn=2，S=8，a=[4,4]\nn=3，S=7，a=[4,4,4]\nn=4，S=4，a=[2,2,2,2]\nn=5，S=7，a=[6,2,1,4,2]\n分别检测：自配对、等号、全非法、重复值、未排序。", "section": "正确性与自测", "time": "77–81分钟", "code": "", "answer": "答案依次为：0、1、0、6、7。\n全合法时答案 n(n-1)/2。\nn=200000、所有值1、S=2：答案19999900000。", "note": "不要用“过了样例”替代边界检查。让学生提出额外测试。"}, {"title": "类型检查：赋值之前就可能溢出", "body": "long long ans 接收一个 int 乘法，不能挽救已发生的溢出。\n范围检查要包括中间结果和最终答案。\n本课 a 与 S 统一使用 long long。", "section": "正确性与自测", "time": "81–84分钟", "code": "int n = 200000;\n// 不可靠：右侧先做int乘法\n// long long pairs = n * (n - 1) / 2;\nlong long pairs = 1LL * n * (n - 1) / 2;", "answer": "本题两项重量之和最大2×10^9，可放入常见32位int；真正必然需要64位的是对数上限。统一用long long也便于后续扩大重量范围。", "note": "准确区分当前约束与通用习惯，不要误说本题两重量相加必定溢出int。"}, {"title": "调试：让小数据暴力成为对照", "body": "生成少量小数组，对比暴力答案与双指针答案。\n若不同，打印输入和两个答案，逐轮观察 l、r、ans。\nCLion 可在 while 行打断点，单步检查每轮是否推进。\n对拍代码见 reference-codes.zip，不要求本节独立写随机测试框架。", "section": "正确性与自测", "time": "84–90分钟", "code": "", "answer": "若死循环：检查每个分支是否更新指针。\n若少算：检查 <=、r-l、是否错误地同时移动两端。\n若偶发大数错误：检查变量类型和乘法发生时的类型。", "note": "只示范一个错误定位。避免IDE教学挤占算法练习。"}, {"title": "变式：所有奶牛至少需要几条船？", "body": "每条船最多载2头，总重量不超过 S。\n每头奶牛必须且只能上船一次，求最少船数。\n1 ≤ n ≤ 200000，1 ≤ a[i] ≤ S ≤ 10^9。\n输入格式同主问题。样例：5 7 / 1 2 2 4 6。\n先给出一个安排，再说明是否还能更少。", "section": "配对贪心", "time": "90–94分钟", "code": "", "answer": "输出3。可分为(1,6)、(2,4)、(2)。\n至少需要ceil(5/2)=3条船，已达到下界。\n这里每头只使用一次，与统计所有合法对不同。", "note": "自编课堂表述，使用经典两人限重模型。本节若主问题未过关，该部分延后，不当作作业。"}, {"title": "最重者必须安排：两种情况", "body": "最轻+最重>S：最重者只能单独乘船。\n最轻+最重≤S：存在一个最优方案把它们放在一起。\n每轮安排最重者的一条船，所以总船数加1。\n能配对时同时移除最轻者。", "section": "配对贪心", "time": "94–99分钟", "code": "", "answer": "交换论证：最轻L与最重H若分别和x、y同船，改为(L,H)、(x,y)。\n因为x≤H且H+y≤S，所以x+y≤S；船数不增加。\n若一端原本单独，换配对后另一位单独即可；若两端均单独，合并反而更少。\n因此可以放心让L和H配对，再递归处理剩余奶牛。", "note": "先让学生提出策略，再给交换证明。不能只说“贪心显然”。"}, {"title": "变式实现：循环条件改成 l≤r", "body": "l=r 时还剩一头，它需要一条船。\n统计对数用 l<r；运输所有个体用 l≤r。\n先尝试编码，再展开参考。", "section": "配对贪心", "time": "99–106分钟", "code": "", "answer": "sort(a.begin(), a.end());\nint l = 0, r = n - 1, boats = 0;\nwhile (l <= r) {\n    if (l < r && a[l] + a[r] <= S) ++l;\n    --r;\n    ++boats;\n}\ncout << boats << \"\\n\";\n\n完整代码：min_boats.cpp。总时间O(n log n)。", "note": "独立尝试约5分钟，核对2分钟。短路条件l<r强调不能把自己当搭档。"}, {"title": "同样双指针，处理的对象不同", "body": "配对计数：求所有合法下标对；合法时加r-l，只移l。\n最少船数：求覆盖全部个体的分组；每轮加1，必移r，能配对才移l。\n配对计数退出于l=r；最少船数要处理最后一头。\n测试：[2,2,2,2]，S=4。两个答案各是多少？", "section": "配对贪心", "time": "106–110分钟", "code": "", "answer": "合法对数6，最少船数2。\n不能把“有6种可行配对”理解成“需要6条船”。", "note": "要求学生用自己的话说明两题的目标和资源是否消耗。"}, {"title": "出口复测与课堂记录", "body": "口述：合法时为什么可以加 r-l？\n口述：超重时为什么只移动 r？\n手算：[1,3,3,5]，S=6 的合法对数与最少船数。\n检查：类型、等号、最后一个元素、循环是否推进。\n本节作业暂不布置，课后根据反馈决定。", "section": "复盘", "time": "110–120分钟", "code": "", "answer": "合法对数4：(1,3a),(1,3b),(1,5),(3a,3b)。\n最少船数2：(1,5),(3a,3b)。\n反馈记录：独立完成 / 提示后完成 / 仍需练习，附耗时和主要错误。", "note": "保留5分钟给学生总结。记录是否独立实现vector与双指针，不预设掌握，不自动标记课程完成。"}];const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let all=false;let page=0;const root=document.querySelector('#slides');const jump=document.querySelector('#jump');jump.innerHTML=slides.map((s,i)=>`<option value="${i}">${i+1}. ${esc(s.title)}</option>`).join('');
+function render(){root.innerHTML=slides.map((s,i)=>`<article class="slide" ${!all&&i!==page?'hidden':''}><div class="meta">${i+1} / ${slides.length}　${esc(s.section)}　${esc(s.time)}</div><h1>${esc(s.title)}</h1><div class="body">${esc(s.body)}</div>${s.code?`<pre><code>${esc(s.code)}</code></pre>`:''}${s.answer?`<details><summary>展开提示 / 讲解 / 参考答案</summary><div class="answer">${esc(s.answer)}</div></details>`:''}<details class="notes"><summary>授课备注</summary>${esc(s.note)}</details></article>`).join('');jump.value=page;document.querySelector('#prev').disabled=page===0;document.querySelector('#next').disabled=page===slides.length-1;document.querySelector('#bar').style.width=((page+1)/slides.length*100)+'%';document.body.classList.toggle('all',all);document.querySelector('#view').textContent=all?'逐页投屏':'连续阅读';}
+function go(n){page=Math.max(0,Math.min(slides.length-1,n));history.replaceState(null,'','#slide-'+(page+1));render();window.scrollTo(0,0)}document.querySelector('#prev').onclick=()=>go(page-1);document.querySelector('#next').onclick=()=>go(page+1);jump.onchange=()=>go(Number(jump.value));document.querySelector('#view').onclick=()=>{all=!all;render()};document.querySelector('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{alert('当前浏览器不支持全屏，可使用浏览器全屏快捷键。')}};document.querySelector('#print').onclick=()=>{all=true;render();window.print()};document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT','BUTTON','SUMMARY'].includes(e.target.tagName)||all)return;if(e.key==='ArrowRight'){e.preventDefault();go(page+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(page-1)}});const initial=Number(location.hash.replace('#slide-',''));if(Number.isInteger(initial)&&initial>=1&&initial<=slides.length)page=initial-1;render();
+</script></body></html>
