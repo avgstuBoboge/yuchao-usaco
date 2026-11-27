@@ -1,0 +1,179 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第1课备用练习 · 煜朝 USACO</title><style>body{margin:0;background:#f5f6fb;color:#21314d;font:18px/1.75 "Microsoft YaHei",sans-serif}header,main{max-width:1050px;margin:auto;padding:25px}header{display:flex;gap:20px;flex-wrap:wrap}a,summary{color:#34458f}article{background:white;padding:32px 40px;margin:28px 0;border-top:4px solid #34458f;scroll-margin-top:20px}h1{font-size:36px;line-height:1.3}h2{font-size:28px;line-height:1.4}h3{font-size:20px}pre{padding:18px;background:#f0f3fa;white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.6 Consolas,monospace}details{border-top:1px solid #dce1ee;padding:12px 0}summary{cursor:pointer;font-weight:bold}.meta{font-size:15px;color:#64718a}.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}.note{padding:16px;border-left:3px solid #34458f;background:#e9eef9}.toc{columns:2}.code pre{font-size:14px}button{font:inherit;padding:7px 12px;cursor:pointer}@media(max-width:650px){main,header{padding:15px}article{padding:22px}.pair{grid-template-columns:1fr}.toc{columns:1}h1{font-size:28px}}@media print{header,button,.toc{display:none}article{break-before:page;box-shadow:none}details:not([open]){display:none}}</style></head><body><header><a href="lesson01.html">返回主课件</a><a href="./#/lesson/1">返回课程</a><a href="lesson01-extra-codes.zip" download>下载8份参考代码</a><button onclick="window.print()">打印当前展开内容</button></header><main><h1>第1课 · 课堂备用练习</h1><p>8道自编课堂题。提前完成主课内容时选做，不要求本节全部完成，也不作为已布置的课后作业。</p><div class="note">剩10–15分钟：第1或2题。剩20–30分钟：第3或4题。剩40分钟以上：第4→5题，再选第6题。掌握较快再做第7、8题。每题先独立尝试，再逐层展开提示与答案。</div><p>第4、5题的参考实现用到lambda；若学生不熟悉，可把计数逻辑写成普通函数，不以lambda语法作为验收要求。</p><ol class="toc"><li><a href="#q1">排序后统计每种数的次数</a>（8–12分钟）</li><li><a href="#q2">合并两个有序序列</a>（10–15分钟）</li><li><a href="#q3">找到一对和恰好等于S的原下标</a>（12–18分钟）</li><li><a href="#q4">统计和恰好等于S的所有配对</a>（15–20分钟）</li><li><a href="#q5">统计总重落在[L,R]的配对</a>（12–18分钟）</li><li><a href="#q6">重量接近的最大群组</a>（15–20分钟）</li><li><a href="#q7">正整数序列的最短达标连续段</a>（18–25分钟）</li><li><a href="#q8">三头奶牛的重量恰好为S</a>（20–30分钟）</li></ol><article id="q1"><div class="meta">基础巩固 · 建议8–12分钟 · 自编课堂题</div><h2>01 排序后统计每种数的次数</h2><p>输入n，再输入n个整数。按数值升序，每行输出一个不同的数及出现次数。1≤n≤200000，|a[i]|≤10^9。不得使用map，练习vector、sort和连续段扫描。</p><div class="pair"><section><h3>样例输入</h3><pre>7
+3 1 3 2 1 3 2
+</pre></section><section><h3>样例输出</h3><pre>1 2
+2 2
+3 3</pre></section></div><details><summary>第一层：思路提示</summary><p>排序后相同值相邻。固定一段起点i，找到首个不同值的位置j。</p></details><details><summary>第二层：讲解与复杂度</summary><p>每段长度j-i；输出后令i=j。每个元素扫描一次，总时间O(n log n)，存储O(n)。</p><p>自测：单元素；所有数相同；负数；最后一段必须输出。</p></details><details class="code"><summary>第三层：完整 C++17 参考代码</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;utility&gt;
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n; cin &gt;&gt; n; vector&lt;long long&gt; a(n);
+    for (auto &amp;x : a) cin &gt;&gt; x;
+    sort(a.begin(), a.end());
+    for (int i = 0; i &lt; n; ) {
+        int j = i + 1;
+        while (j &lt; n &amp;&amp; a[j] == a[i]) ++j;
+        cout &lt;&lt; a[i] &lt;&lt; &#x27; &#x27; &lt;&lt; j - i &lt;&lt; &#x27;\n&#x27;;
+        i = j;
+    }
+}
+</code></pre></details><a href="#">回到选题建议</a></article><article id="q2"><div class="meta">基础巩固 · 建议10–15分钟 · 自编课堂题</div><h2>02 合并两个有序序列</h2><p>输入n m，再分别输入已非递减排序的A、B。输出保留所有重复元素的合并序列。0≤n,m≤200000，n+m≥1，|元素|≤10^9。不能再调用sort。空序列无需输入元素。</p><div class="pair"><section><h3>样例输入</h3><pre>3 4
+1 3 3
+2 3 4 8
+</pre></section><section><h3>样例输出</h3><pre>1 2 3 3 3 4 8</pre></section></div><details><summary>第一层：思路提示</summary><p>两个指针分别表示A、B下一个尚未输出的位置；小者先输出。</p></details><details><summary>第二层：讲解与复杂度</summary><p>循环至两个序列都耗尽。先判断某个序列是否耗尽，再访问元素；&amp;&amp;和||的短路顺序很重要。总时间O(n+m)，输入存储O(n+m)。</p><p>自测：A为空；B为空；相同首元素；一个序列提前耗尽。</p></details><details class="code"><summary>第三层：完整 C++17 参考代码</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;utility&gt;
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n, m; cin &gt;&gt; n &gt;&gt; m;
+    vector&lt;long long&gt; a(n), b(m);
+    for (auto &amp;x : a) cin &gt;&gt; x;
+    for (auto &amp;x : b) cin &gt;&gt; x;
+    int i = 0, j = 0;
+    while (i &lt; n || j &lt; m) {
+        long long x;
+        if (j == m || (i &lt; n &amp;&amp; a[i] &lt;= b[j])) x = a[i++];
+        else x = b[j++];
+        cout &lt;&lt; x &lt;&lt; (i == n &amp;&amp; j == m ? &#x27;\n&#x27; : &#x27; &#x27;);
+    }
+}
+</code></pre></details><a href="#">回到选题建议</a></article><article id="q3"><div class="meta">核心变式 · 建议12–18分钟 · 自编课堂题</div><h2>03 找到一对和恰好等于S的原下标</h2><p>输入n S及n个正整数。找不同原下标i,j使a[i]+a[j]=S，输出任意一组1下标，要求i&lt;j；无解输出-1。1≤n≤200000，1≤a[i]≤10^9，1≤S≤2×10^9。</p><div class="pair"><section><h3>样例输入</h3><pre>5 8
+6 1 4 2 9
+</pre></section><section><h3>样例输出</h3><pre>1 4</pre></section></div><details><summary>第一层：思路提示</summary><p>排序时把重量和原下标一起保存；和小于S时移动左指针，大于S时移动右指针。</p></details><details><summary>第二层：讲解与复杂度</summary><p>使用pair&lt;long long,int&gt;保存数值和编号。排序后单调移动不会漏掉解；找到就结束。总时间O(n log n)，存储O(n)。</p><p>自测：[4,4]且S=8；单元素；无解；排序后仍需输出原下标。</p></details><details class="code"><summary>第三层：完整 C++17 参考代码</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;utility&gt;
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n; long long S; cin &gt;&gt; n &gt;&gt; S;
+    vector&lt;pair&lt;long long, int&gt;&gt; a(n);
+    for (int i = 0; i &lt; n; ++i) { cin &gt;&gt; a[i].first; a[i].second = i + 1; }
+    sort(a.begin(), a.end());
+    int l = 0, rr = n - 1;
+    while (l &lt; rr) {
+        long long sum = a[l].first + a[rr].first;
+        if (sum == S) { cout &lt;&lt; min(a[l].second, a[rr].second) &lt;&lt; &#x27; &#x27; &lt;&lt; max(a[l].second, a[rr].second) &lt;&lt; &#x27;\n&#x27;; return 0; }
+        if (sum &lt; S) ++l; else --rr;
+    }
+    cout &lt;&lt; -1 &lt;&lt; &#x27;\n&#x27;;
+}
+</code></pre></details><a href="#">回到选题建议</a></article><article id="q4"><div class="meta">核心变式 · 建议15–20分钟 · 自编课堂题</div><h2>04 统计和恰好等于S的所有配对</h2><p>输入n S和n个正整数，统计i&lt;j且a[i]+a[j]=S的下标对数。相同数值按不同个体计数。范围同上一题。注意：本题要求所有配对，不是找到一对就结束。</p><div class="pair"><section><h3>样例输入</h3><pre>5 6
+1 1 5 5 3
+</pre></section><section><h3>样例输出</h3><pre>4</pre></section></div><details><summary>第一层：思路提示</summary><p>可以复用课堂函数F(T)=和≤T的对数。答案如何表示？</p></details><details><summary>第二层：讲解与复杂度</summary><p>答案F(S)-F(S-1)，因为重量是整数。两次扫描共O(n)，排序一次O(n log n)。直接相等时ans++并同时移两端会漏掉重复值配对。</p><p>自测：[2,2,2,2]且S=4答案6；[1,1,5,5]且S=6答案4；S=1答案0。</p></details><details class="code"><summary>第三层：完整 C++17 参考代码</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;utility&gt;
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n; long long S; cin &gt;&gt; n &gt;&gt; S; vector&lt;long long&gt; a(n);
+    for (auto &amp;x : a) cin &gt;&gt; x;
+    sort(a.begin(), a.end());
+    auto countLE = [&amp;](long long T) {
+        long long ans = 0; int l = 0, rr = n - 1;
+        while (l &lt; rr) {
+            if (a[l] + a[rr] &lt;= T) { ans += rr - l; ++l; }
+            else --rr;
+        }
+        return ans;
+    };
+    cout &lt;&lt; countLE(S) - countLE(S - 1) &lt;&lt; &#x27;\n&#x27;;
+}
+</code></pre></details><a href="#">回到选题建议</a></article><article id="q5"><div class="meta">核心变式 · 建议12–18分钟 · 自编课堂题</div><h2>05 统计总重落在[L,R]的配对</h2><p>输入n L R及n个正整数，统计i&lt;j且L≤a[i]+a[j]≤R的下标对数。1≤n≤200000，1≤a[i]≤10^9，1≤L≤R≤2×10^9。</p><div class="pair"><section><h3>样例输入</h3><pre>5 4 6
+1 2 2 4 6
+</pre></section><section><h3>样例输出</h3><pre>4</pre></section></div><details><summary>第一层：思路提示</summary><p>先把区间计数写成两个“≤某个阈值”的计数之差。</p></details><details><summary>第二层：讲解与复杂度</summary><p>答案F(R)-F(L-1)。F(L)包含和等于L的对，不能减去它。样例合法对是(1,4)、(2a,2b)、(2a,4)、(2b,4)。总时间O(n log n)，存储O(n)。</p><p>自测：L=R应与上一题一致；没有合法对；所有对合法；L=1时允许调用F(0)。</p></details><details class="code"><summary>第三层：完整 C++17 参考代码</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;utility&gt;
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n; long long L, R; cin &gt;&gt; n &gt;&gt; L &gt;&gt; R; vector&lt;long long&gt; a(n);
+    for (auto &amp;x : a) cin &gt;&gt; x;
+    sort(a.begin(), a.end());
+    auto countLE = [&amp;](long long T) {
+        long long ans = 0; int l = 0, rr = n - 1;
+        while (l &lt; rr) {
+            if (a[l] + a[rr] &lt;= T) { ans += rr - l; ++l; }
+            else --rr;
+        }
+        return ans;
+    };
+    cout &lt;&lt; countLE(R) - countLE(L - 1) &lt;&lt; &#x27;\n&#x27;;
+}
+</code></pre></details><a href="#">回到选题建议</a></article><article id="q6"><div class="meta">进阶选做 · 建议15–20分钟 · 自编课堂题</div><h2>06 重量接近的最大群组</h2><p>从n头奶牛中任选一个群组，使最重与最轻之差不超过K，求最多能选多少头。不是原数组连续子段，可以先排序。输入n K和n个重量。1≤n≤200000，0≤K≤10^9，1≤a[i]≤10^9。</p><div class="pair"><section><h3>样例输入</h3><pre>6 3
+8 1 4 2 6 3
+</pre></section><section><h3>样例输出</h3><pre>4</pre></section></div><details><summary>第一层：思路提示</summary><p>排序后，最优群组可取一段连续元素。固定右端点r，左端点最远能在哪里？</p></details><details><summary>第二层：讲解与复杂度</summary><p>当a[r]-a[l]&gt;K时不断右移l，恢复合法后用r-l+1更新答案。每个指针最多走n步，排序O(n log n)，扫描O(n)。样例可选1,2,3,4。</p><p>自测：K=0；重复重量；单元素；全部在范围内。</p></details><details class="code"><summary>第三层：完整 C++17 参考代码</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;utility&gt;
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n; long long K; cin &gt;&gt; n &gt;&gt; K; vector&lt;long long&gt; a(n);
+    for (auto &amp;x : a) cin &gt;&gt; x;
+    sort(a.begin(), a.end());
+    int l = 0, ans = 0;
+    for (int rr = 0; rr &lt; n; ++rr) {
+        while (a[rr] - a[l] &gt; K) ++l;
+        ans = max(ans, rr - l + 1);
+    }
+    cout &lt;&lt; ans &lt;&lt; &#x27;\n&#x27;;
+}
+</code></pre></details><a href="#">回到选题建议</a></article><article id="q7"><div class="meta">挑战选做 · 建议18–25分钟 · 自编课堂题</div><h2>07 正整数序列的最短达标连续段</h2><p>输入n T及n个正整数，找元素和≥T的最短非空连续子段，输出长度，无解输出0。保留原顺序，不能排序。1≤n≤200000，1≤a[i]≤10^9，1≤T≤10^14。</p><div class="pair"><section><h3>样例输入</h3><pre>6 7
+2 3 1 2 4 3
+</pre></section><section><h3>样例输出</h3><pre>2</pre></section></div><details><summary>第一层：思路提示</summary><p>右端点加入元素；和达标后，反复缩小左端点。正整数让扩大窗口的和增加、缩小窗口的和减少。</p></details><details><summary>第二层：讲解与复杂度</summary><p>对每个右端点，记录所有仍达标窗口中最短的一个。两个指针总共O(n)移动，数组存储O(n)。sum使用long long。负数不满足单调性，这个方法不能直接照搬。</p><p>自测：无解；单元素达标；全段恰好达标。思考含负数[1,-1,5]、T=5：此算法会漏掉长度1。</p></details><details class="code"><summary>第三层：完整 C++17 参考代码</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;utility&gt;
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n; long long T; cin &gt;&gt; n &gt;&gt; T; vector&lt;long long&gt; a(n);
+    for (auto &amp;x : a) cin &gt;&gt; x;
+    long long sum = 0; int l = 0, ans = n + 1;
+    for (int rr = 0; rr &lt; n; ++rr) {
+        sum += a[rr];
+        while (sum &gt;= T) {
+            ans = min(ans, rr - l + 1);
+            sum -= a[l++];
+        }
+    }
+    cout &lt;&lt; (ans == n + 1 ? 0 : ans) &lt;&lt; &#x27;\n&#x27;;
+}
+</code></pre></details><a href="#">回到选题建议</a></article><article id="q8"><div class="meta">挑战选做 · 建议20–30分钟 · 自编课堂题</div><h2>08 三头奶牛的重量恰好为S</h2><p>输入n S及n个正整数，判断是否存在三个互不相同的下标，使重量和=S。有解输出YES，否则NO。3≤n≤2000，1≤a[i]≤10^9，1≤S≤3×10^9。只判断存在性，不要求统计方案。</p><div class="pair"><section><h3>样例输入</h3><pre>5 12
+2 7 4 1 5
+</pre></section><section><h3>样例输出</h3><pre>YES</pre></section></div><details><summary>第一层：思路提示</summary><p>先固定一个下标i，剩下的问题能否转为双指针找两数之和？</p></details><details><summary>第二层：讲解与复杂度</summary><p>排序后枚举i，l=i+1、r=n-1，寻找a[l]+a[r]=S-a[i]。三下标按i&lt;l&lt;r天然不同。每个i扫描O(n)，总时间O(n²)，存储O(n)。样例7+4+1=12。</p><p>自测：只有3个元素；无解；[4,4,4]且S=12；S最大值需long long。</p></details><details class="code"><summary>第三层：完整 C++17 参考代码</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;utility&gt;
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int n; long long S; cin &gt;&gt; n &gt;&gt; S; vector&lt;long long&gt; a(n);
+    for (auto &amp;x : a) cin &gt;&gt; x;
+    sort(a.begin(), a.end());
+    for (int i = 0; i + 2 &lt; n; ++i) {
+        int l = i + 1, rr = n - 1;
+        while (l &lt; rr) {
+            long long sum = a[i] + a[l] + a[rr];
+            if (sum == S) { cout &lt;&lt; &quot;YES\n&quot;; return 0; }
+            if (sum &lt; S) ++l; else --rr;
+        }
+    }
+    cout &lt;&lt; &quot;NO\n&quot;;
+}
+</code></pre></details><a href="#">回到选题建议</a></article></main></body></html>
