@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第1课反馈与作业 · 煜朝 USACO</title><style>body{font:17px/1.75 "Microsoft YaHei",sans-serif;color:#24344d;background:#f5f6fb;margin:0}main{max-width:1000px;margin:auto;padding:28px}article{padding:28px;background:white;margin:24px 0;border-top:4px solid #34458f}h1{font-size:32px}h2{font-size:24px}a{color:#34458f}pre{padding:18px;background:#edf0f8;white-space:pre-wrap}.sample{display:grid;grid-template-columns:1fr 1fr;gap:20px}.feedback{white-space:pre-wrap}.note{padding:15px;background:#e8edf8}@media(max-width:600px){main{padding:14px}.sample{grid-template-columns:1fr}article{padding:18px}}</style></head><body><main><a href="./#/lesson/1">返回第1课</a><h1>第1课 · 课堂反馈与课后作业</h1><p>整理于2026-11-28 · 4道必做＋2道选做</p><p><a href="lesson01-homework.pdf" download>下载PDF作业单</a>　<a href="lesson01-feedback.txt" download>下载微信纯文本反馈</a></p><div class="note">建议分两次完成：第1、2题为一次，第3、4题为一次。必做预计75–110分钟，选做另计。时间仅作参考；单题卡住20分钟后记录卡点，可使用一层提示。每题交源码、评测或自测结果、耗时及提示使用情况。截止时间由老师另行约定。</div><details><summary>展开课堂总结与学生表现</summary><div class="feedback">煜朝本次课堂反馈
+
+课堂内容
+本节课从数组复习过渡到C++ vector，并通过排序、双指针、分组统计和查找题练习完整解题过程。
+
+1. 复习数组传参、前缀和与区间求和，明确前缀和预处理O(n)、单次查询O(1)。加强数据范围判断，在累加结果、点对计数等场景中提前使用long long，并学习using类型别名。
+2. 学习vector的创建、下标访问、size、push_back、front、back与范围遍历，区分创建元素和reserve预留容量，理解sort的左闭右开区间。
+3. 练习合法配对计数与最少船数，理解两题中“统计所有配对”和“每个个体只能使用一次”的区别。排序后双指针扫描为O(n)，整体复杂度为O(n log n)。
+4. 练习排序后的连续段统计，以及用两个指针合并有序数组，避免反复扫描或不必要的重新排序。
+5. 学习用map保存数值与原下标，查找两数之和。实现时应先查找已出现的补数，再插入当前元素，避免把自己配给自己。排序配合保存原编号也可以解决这类题。
+6. 强化竞赛习惯：大量输出使用换行符，保留常用模板，必要时用小数据暴力程序对拍。
+
+学生表现
+煜朝对前缀和、排序和双指针的思路理解较快，愿意主动口述方案，也能提出贪心配对和双指针归并的方向。在提示下能逐步补全边界条件，并注意到题目要求输出数值还是原下标的区别。
+
+接下来仍需多练习。重点是：写代码前先估计最大值；独立检查循环范围、等号和指针移动；判断STL操作放进循环后的总复杂度；从读题、建模到编码、自测，完整独立完成一道题。
+
+补充提醒：vector没有count成员函数；标准库count是线性扫描。push_back均摊O(1)，中间插入通常需要移动后续元素。
+
+课后安排
+本次作业为4道必做、2道选做，分次完成。每题记录耗时、是否使用提示和至少3组自测；遇到卡点如实记录，课后再针对性讲评。
+</div></details><h2>提交前检查</h2><p>先估最大值再选类型；检查闭区间、等号、终止条件和原下标；先查找补数再插入当前元素。vector没有count成员函数，标准库count为线性扫描。排序后双指针扫描O(n)，整体O(n log n)。</p><article><h2>01 区间和：前缀定义与闭区间</h2><p>必做 · 15–20分钟 · 洛谷 P8218 · 求区间和</p><p><a href="https://www.luogu.com.cn/problem/P8218" target="_blank" rel="noopener">原题与提交入口（需登录）</a></p><p>给出n个正整数及m次闭区间查询，输出每段的元素和。输入：第一行n，第二行数组，第三行m，随后m行l r。下标从1开始。n,m≤100000，a[i]≤10000。</p><div class="sample"><section><strong>自编样例输入</strong><pre>5
+3 1 4 1 5
+3
+1 5
+2 4
+5 5</pre></section><section><strong>样例输出</strong><pre>14
+6
+5</pre></section></div><p><strong>实现要求：</strong>用vector保存前缀和，使用long long。禁止每次询问再遍历区间。先解释pre[i]的含义，再写查询式。</p><p><strong>边界自测：</strong>单元素查询；l=1；r=n；整个数组。</p><p><strong>提交方式：</strong>提交洛谷，发送评测结果及源码。注意本题先输入n和数组，再输入m，与课堂演示输入格式不同。</p><p><strong>口述复盘：</strong>为什么查询[l,r]要减去pre[l-1]？预处理和全部查询合计是什么复杂度？</p></article><article><h2>02 合法配对计数：独立重写</h2><p>必做 · 20–30分钟 · 自编课堂巩固题 · 本地测试</p><p>有n头奶牛，重量为a[i]。统计i&lt;j且a[i]+a[j]≤S的下标对数。每一对独立计数，同一个体可出现在多对中。第一行n S，第二行n个重量。1≤n≤200000，1≤a[i]≤10^9，1≤S≤2×10^9。输出合法对数。</p><div class="sample"><section><strong>自编样例输入</strong><pre>6 8
+5 1 3 3 7 2</pre></section><section><strong>样例输出</strong><pre>11</pre></section></div><p><strong>实现要求：</strong>从空白文件写排序与双指针，答案用long long。禁止提交O(n²)主算法。先用小数据暴力核对，再测试大数据。</p><p><strong>边界自测：</strong>[5],S=10：0；[4,4],S=8：1；[2,2,2,2],S=4：6；200000个1且S=2：19999900000。</p><p><strong>提交方式：</strong>没有在线评测入口。提交源码、至少3组自测输入输出及一段复杂度说明，不把样例通过视为全部正确。</p><p><strong>口述复盘：</strong>某次两端之和合法时，为什么能一次增加r-l？为什么不能同时删除右端点？</p></article><article><h2>03 最少船数：每个个体只用一次</h2><p>必做 · 20–30分钟 · CSES 1090 · Ferris Wheel</p><p><a href="https://cses.fi/problemset/task/1090" target="_blank" rel="noopener">原题与提交入口（需登录）</a></p><p>n个乘客分别有重量，每个座舱最多坐2人，且总重不超过x。安排所有乘客，求最少座舱数。这与课堂奶牛上船模型一致。输入第一行n x，第二行n个重量。1≤n≤200000，1≤重量≤x≤10^9。输出一个最少数量。</p><div class="sample"><section><strong>自编样例输入</strong><pre>5 7
+1 2 2 4 6</pre></section><section><strong>样例输出</strong><pre>3</pre></section></div><p><strong>实现要求：</strong>先排序，再用双指针。明确每轮安排了谁，是否还剩一个人；每个人只使用一次。写出总时间复杂度。</p><p><strong>边界自测：</strong>1人；所有人只能单独乘坐；两人重量恰好等于x；奇数个人。</p><p><strong>提交方式：</strong>登录CSES后在题目页提交C++17源码，发送评测结果。题面是英文，可对照本页中文概要，提交格式以原题为准。</p><p><strong>口述复盘：</strong>若最轻者也不能和最重者同乘，最重者为何只能单独乘坐？最后剩1人如何处理？</p></article><article><h2>04 两数之和：保留原下标</h2><p>必做 · 20–30分钟 · CSES 1640 · Sum of Two Values</p><p><a href="https://cses.fi/problemset/task/1640" target="_blank" rel="noopener">原题与提交入口（需登录）</a></p><p>从n个整数中找两个不同位置，使数值之和等于x，输出它们在原数组中的1下标。多解输出任意一组；无解必须输出IMPOSSIBLE。第一行n x，第二行数组。1≤n≤200000，1≤x,a[i]≤10^9。</p><div class="sample"><section><strong>自编样例输入</strong><pre>5 8
+6 1 4 2 9</pre></section><section><strong>样例输出</strong><pre>1 4</pre></section></div><p><strong>实现要求：</strong>本次优先用map&lt;long long,int&gt;练习课堂方法：先find(x-a[i])查找已读元素，找不到再记录当前数与原编号。不得用operator[]是否非零来替代明确的存在性判断。</p><p><strong>边界自测：</strong>[4,4],x=8：可输出1 2；[4],x=8：IMPOSSIBLE；无解；原数组未排序。</p><p><strong>提交方式：</strong>提交CSES，发送源码与评测结果。注意：备用自编题无解输出-1，CSES本题必须输出IMPOSSIBLE。</p><p><strong>口述复盘：</strong>为什么先插入当前数、再找补数可能把同一个位置使用两次？map查找和插入的总复杂度是多少？</p></article><article><h2>05 分组统计：每种数的次数</h2><p>选做 · 10–15分钟 · 自编题 · 对应课堂备用题1</p><p>输入n及n个整数。按数值升序，每行输出一个不同的数及其出现次数。1≤n≤200000，|a[i]|≤10^9。练习连续相同段扫描，不使用map。</p><div class="sample"><section><strong>自编样例输入</strong><pre>8
+4 1 4 2 1 4 2 2</pre></section><section><strong>样例输出</strong><pre>1 2
+2 3
+4 3</pre></section></div><p><strong>实现要求：</strong>用vector与sort，再一次扫描连续相同段。不要为每个数调用一次count。</p><p><strong>边界自测：</strong>单元素；全部相同；最后一段；包含负数。</p><p><strong>提交方式：</strong>本地运行后提交源码和测试结果。若需要在线验收，可另做CSES 1621，但它只要求输出不同数的个数，不能直接提交本题的频次输出。</p><p><strong>口述复盘：</strong>若对每个元素都调用一次线性count，总时间复杂度会变成什么？</p><a href="https://cses.fi/problemset/task/1621">可选在线验收：CSES 1621</a></article><article><h2>06 合并有序数组：双指针归并</h2><p>选做 · 10–15分钟 · 自编题 · 对应课堂备用题2</p><p>输入n m，再分别输入两个已非递减排序的整数序列A、B，输出保留重复元素的合并序列。0≤n,m≤200000，n+m≥1，|元素|≤10^9。空序列无需输入元素。</p><div class="sample"><section><strong>自编样例输入</strong><pre>3 4
+1 3 3
+2 3 4 8</pre></section><section><strong>样例输出</strong><pre>1 2 3 3 3 4 8</pre></section></div><p><strong>实现要求：</strong>使用两个指针i,j和结果vector，较小者先push_back，最后处理剩余部分。禁止重新sort，也避免在结果中间反复insert。</p><p><strong>边界自测：</strong>A为空；B为空；两个序列有相等元素；其中一个提前耗尽。</p><p><strong>提交方式：</strong>本地运行后提交源码和自测。分析合并过程的时间复杂度。</p><p><strong>口述复盘：</strong>为什么输出了A的一个元素后，只需要移动i而不移动j？</p></article><p>先独立完成，再核对课堂参考。原题规则与评测以题库页面为准。中文概要为教学转述，样例由老师配套自编。</p></main></body></html>
