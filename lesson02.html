@@ -1,0 +1,398 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Derek 第2课 · 前缀和、差分与离散化</title><style>
+:root{--ink:#20304b;--blue:#34458f;--muted:#65728a;--paper:#f5f6fb;--line:#dce1ee}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Microsoft YaHei",system-ui,sans-serif;line-height:1.65}a{color:var(--blue)}header{padding:16px 4vw;background:white;border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:center;flex-wrap:wrap}header strong{margin-right:auto}button,select,.button{font:inherit;padding:8px 14px;border:1px solid var(--line);background:white;border-radius:5px;color:var(--blue);cursor:pointer;text-decoration:none}button:disabled{opacity:.4;cursor:default}main{max-width:1180px;margin:32px auto;padding:0 24px}.slide{background:white;padding:40px 50px;min-height:590px;border-top:5px solid var(--blue);box-shadow:0 8px 35px #24346a0a}h1{font-size:clamp(25px,3.2vw,40px);line-height:1.25;margin:14px 0 28px}h2{font-size:25px}.meta{color:var(--muted);font-size:14px}.body{white-space:pre-line;font-size:clamp(17px,2vw,25px)}pre{white-space:pre;overflow:auto;background:#f1f3fa;padding:20px;font:clamp(13px,1.45vw,19px)/1.6 Consolas,monospace;border-left:3px solid #9ba9dc}details{margin:18px 0;padding:12px 0;border-top:1px solid var(--line)}summary{cursor:pointer;color:var(--blue);font-weight:600}.answer{white-space:pre-wrap;font:18px/1.7 "Microsoft YaHei",sans-serif;margin:14px 0}.notes{color:var(--muted);font-size:15px}.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0}.nav select{max-width:60%}.progress{height:4px;background:#e1e5f0;margin-top:16px}.progress span{display:block;height:100%;background:var(--blue)}.resources{padding:26px 0}.resources pre{font-size:15px}.tip{padding:16px 20px;border-left:3px solid var(--blue);background:#edf0fa}.all .slide{margin-bottom:26px;min-height:0}.all .nav,.all .progress{display:none}:focus-visible{outline:3px solid #d28a28;outline-offset:3px}footer{color:var(--muted);font-size:13px;padding:30px 0}body:fullscreen{overflow:auto} @media(max-width:650px){main{padding:0 12px;margin:18px auto}.slide{padding:24px 20px;min-height:0}header{gap:8px}.body{font-size:18px}.nav select{max-width:50%;font-size:12px}}@media print{header,.nav,.progress,.resources,.tip,footer{display:none}main{margin:0;max-width:none;padding:0}.slide{display:block!important;box-shadow:none;page-break-after:always;padding:20px;min-height:0}.body{font-size:18px}pre{font-size:14px;white-space:pre-wrap}.notes{display:none}details:not([open]){display:none}h1{font-size:28px}}
+</style></head><body><header><strong>Derek USACO · 第2课 · 2026-12-04</strong><a href="./#/lesson/2">返回课程网站</a><button id="view">连续阅读</button><button id="full">全屏投屏</button><button id="print">打印课件</button></header><main><p class="tip">120分钟。主线为前缀和与差分，离散化和6道备用练习按进度选讲。左右方向键翻页，答案按需展开。新作业待课后反馈后安排。</p><div id="slides"><article class="slide" id="p1"><div class="meta">开场 / 1 · 30</div><h1>前缀和、差分与离散化</h1><div class="body">Derek USACO 第2次正式课
+2026年12月4日
+120分钟，含独立编码与课堂讲评</div><details class="notes"><summary>教师提示</summary>沿用第1课的简洁文字与代码版式。根据实际作业情况讲评，不预设已经完成。</details></article><article class="slide" id="p2"><div class="meta">课堂安排 / 2 · 30</div><h1>今天先把两种区间操作写熟</h1><div class="body">0–15分钟：作业讲评与边界热身
+15–35分钟：前缀和与区间查询
+35–60分钟：分类统计，独立实现
+60–90分钟：差分更新，独立实现
+90–112分钟：巩固或离散化拓展
+112–120分钟：口述复盘</div><details class="notes"><summary>教师提示</summary>核心题未能独立实现时，90–112分钟继续巩固。二维前缀和与备用题按进度选讲，不要求本次全部讲完。65小时总计划保持不变，本次实际安排2小时。</details></article><article class="slide" id="p3"><div class="meta">作业讲评 / 3 · 30</div><h1>上次作业：先看你自己的代码</h1><div class="body">Distinct Numbers：排序后怎样避免重复计数？
+Apartments：为什么可以丢掉太小的公寓？
+A-B数对：多个相同值对答案有什么影响？
+只选最需要修正的一处，解释并修改</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">不同数字：n≥1时首元素计一次，再比较相邻元素。
+公寓：若b[j]&lt;a[i]-k，后面申请人的需求更大，这间公寓也不可能满足。
+A-B数对：相同数值仍对应不同位置，频数相乘或累加合法区间长度。答案用long long。</div></details><details class="notes"><summary>教师提示</summary>最多15分钟。若未完成作业，用一个小例子口述，然后进入本课。没有收到实际代码，不能写成“已通过”。</details></article><article class="slide" id="p4"><div class="meta">热身 / 4 · 30</div><h1>找错：这段前缀和少了什么？</h1><div class="body">输入下标从1开始，查询闭区间[L,R]。
+n≤200000，每个元素≤10^9。
+分别检查空间、初值、类型和查询边界。</div><pre><code>vector&lt;int&gt; pre(n);
+for (int i = 1; i &lt;= n; ++i)
+    pre[i] = pre[i-1] + a[i];
+cout &lt;&lt; pre[R] - pre[L];</code></pre><details><summary>展开讲解 / 参考答案</summary><div class="answer">pre要有n+1个元素且pre[0]=0。vector&lt;long long&gt; pre(n+1,0)。
+查询是pre[R]-pre[L-1]。原代码还会访问不存在的pre[n]。
+vector&lt;int&gt;(n)已将元素初始化为0，不要误报“未初始化”。
+原数组a若采用1下标，也需要n+1个元素。</div></details></article><article class="slide" id="p5"><div class="meta">前缀和 / 5 · 30</div><h1>先定义 pre[i]，再写公式</h1><div class="body">本课主线采用1下标，区间[L,R]两端都包含。
+pre[i] = a[1]+…+a[i]，pre[0]=0。
+a：3  1  4  1  5
+pre：0  3  4  8  9  14
+查询[2,4]：前4项减去前1项</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">9-3=6。一般式sum(L,R)=pre[R]-pre[L-1]。
+上节0下标版本是pre[R+1]-pre[L]，含义一致，不能混用下标。</div></details></article><article class="slide" id="p6"><div class="meta">前缀和 / 6 · 30</div><h1>A题：多次静态区间求和</h1><div class="body">CSES 1646，Static Range Sum Queries
+输入n、q，n个正整数，再给q组L、R。
+每次输出闭区间[L,R]的元素和。
+1≤n,q≤200000，1≤a[i]≤10^9。
+数组在所有查询期间保持不变。</div><p><a href="https://cses.fi/problemset/task/1646" target="_blank" rel="noopener noreferrer">打开原题与提交入口（需登录）</a></p><details class="notes"><summary>教师提示</summary>中文题意为课堂概述，提交以原题为准。登录CSES后提交C++17代码。</details></article><article class="slide" id="p7"><div class="meta">前缀和 / 7 · 30</div><h1>A题样例：先预测每个结果</h1><div class="body">输入
+5 3
+3 1 4 1 5
+2 4
+1 5
+3 3</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">输出
+6
+14
+4
+课堂自编样例，遵循原题输入格式。分别检查内部区间、全段和单点。</div></details></article><article class="slide" id="p8"><div class="meta">前缀和 / 8 · 30</div><h1>A题：预处理一次，每次查询 O(1)</h1><div class="body">读入时累加pre，不必额外存储a。
+预处理O(n)，q次查询O(q)，总计O(n+q)。
+最大前缀和可达2×10^14，使用long long。</div><pre><code>vector&lt;long long&gt; pre(n + 1, 0);
+for (int i = 1; i &lt;= n; ++i) {
+    long long x; cin &gt;&gt; x;
+    pre[i] = pre[i-1] + x;
+}
+// 对每个查询：
+cout &lt;&lt; pre[R] - pre[L-1] &lt;&lt; &#x27;\n&#x27;;</code></pre><details class="notes"><summary>教师提示</summary>完整程序见01_range_sum.cpp。提问：修改某个a[i]后，这个pre还能直接使用吗？答案：不行，后续前缀已过期。</details></article><article class="slide" id="p9"><div class="meta">分类前缀 / 9 · 30</div><h1>B题：每种奶牛各有多少头？</h1><div class="body">USACO Breed Counting，洛谷P6180
+N头奶牛按1到N排队，品种编号为1、2或3。
+Q次询问[L,R]内三种奶牛各有多少头。
+输入N、Q，随后N个品种，再给Q组L、R。
+每次按品种1、2、3输出三个数量。
+1≤N,Q≤100000。</div><p><a href="https://www.luogu.com.cn/problem/P6180" target="_blank" rel="noopener noreferrer">打开原题与提交入口（需登录）</a></p><details class="notes"><summary>教师提示</summary>官方来源 https://usaco.org/index.php?page=viewproblem2&amp;cpid=572 。本课代码用标准输入输出，直接用于洛谷。USACO旧题文件格式另要求bcount.in和bcount.out。</details></article><article class="slide" id="p10"><div class="meta">分类前缀 / 10 · 30</div><h1>B题样例与建模问题</h1><div class="body">输入
+5 2
+1 3 1 2 3
+2 5
+3 3
+
+如何把“某一类的数量”变成求和？</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">输出
+1 1 2
+1 0 0
+课堂自编样例。对品种c，将每个位置转换成0或1：属于c记1，否则记0。然后分别做三份前缀和。</div></details></article><article class="slide" id="p11"><div class="meta">分类前缀 / 11 · 30</div><h1>三列前缀和，分别代表三个品种</h1><div class="body">pre[i][c]：前i头中，品种c的数量。
+先继承前i-1头的统计，再增加当前品种。
+查询每一列都用pre[R][c]-pre[L-1][c]。
+计数最多100000，int足够。</div><pre><code>vector&lt;array&lt;int, 4&gt;&gt; pre(n + 1);
+for (int i = 1; i &lt;= n; ++i) {
+    int c; cin &gt;&gt; c;
+    pre[i] = pre[i-1];
+    ++pre[i][c];
+}</code></pre><details><summary>展开讲解 / 参考答案</summary><div class="answer">array&lt;int,4&gt;是一行固定4格，使用1、2、3列，0列闲置。需#include &lt;array&gt;。
+时间O(3n+3q)=O(n+q)，空间O(3n)=O(n)。</div></details><details class="notes"><summary>教师提示</summary>如果array陌生，可用vector&lt;vector&lt;int&gt;&gt;或三份vector。这里先解释一行复制，避免把新容器变成主要难点。</details></article><article class="slide" id="p12"><div class="meta">独立编码 / 12 · 30</div><h1>独立实现 B题，保留10分钟</h1><div class="body">从空文件写完整程序，先不要看参考。
+先说pre[i][c]的含义，再敲循环。
+输出要按品种顺序，每次询问独占一行。
+完成后解释L=1为什么不会越界。</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">提示1：pre大小n+1，初始为0。
+提示2：每行先复制上一行。
+提示3：每列相减。完整实现见02_breed_count.cpp。
+完成较快：把三列推广成统计“偶数个数”，无需新算法。</div></details><details class="notes"><summary>教师提示</summary>观察能否独立落实读入、查询、换行。此处不要求提交自测报告。</details></article><article class="slide" id="p13"><div class="meta">差分 / 13 · 30</div><h1>从查询切换到修改</h1><div class="body">现在有许多操作：给[L,R]每项增加v。
+所有修改结束后，才询问最终数组。
+若每次遍历整个区间，最坏O(nm)。
+能不能只记录“从哪里开始加、哪里停止加”？</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">差分适合这类离线批量更新后统一还原。若每次更新后都要立即回答区间和，不能直接套一次还原，需要别的方法。</div></details></article><article class="slide" id="p14"><div class="meta">差分 / 14 · 30</div><h1>差分记录相邻位置的变化</h1><div class="body">约定a[0]=0，d[i]=a[i]-a[i-1]。
+a：2  2  5  1
+d：2  0  3  -4
+累加d的前i项，就能还原a[i]。
+前缀和与差分在这里互相还原。</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">2；2+0=2；2+0+3=5；2+0+3-4=1。中间相邻项相消，只剩a[i]-a[0]。</div></details></article><article class="slide" id="p15"><div class="meta">差分 / 15 · 30</div><h1>区间加，只修改两个边界</h1><div class="body">对闭区间[L,R]每个位置加v：
+d[L] += v
+d[R+1] -= v
+L处开启增量，R+1处抵消增量。
+开n+2个位置，让R=n时也能安全记录。</div><pre><code>d[L] += v;
+d[R + 1] -= v;
+long long cur = 0;
+for (int i = 1; i &lt;= n; ++i) {
+    cur += d[i];
+    // cur 是更新后的 a[i]
+}</code></pre><details class="notes"><summary>教师提示</summary>强调R+1，不是R。若只用n+1个元素，必须在R&lt;n时才写R+1。统一开n+2更直接。</details></article><article class="slide" id="p16"><div class="meta">差分 / 16 · 30</div><h1>手算：两次更新叠加</h1><div class="body">初始a：2  2  5  1
+操作1：[2,4]加3
+操作2：[1,2]加2
+先写差分中的四次端点操作，再还原。</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">初始d[1..5]=[2,0,3,-4,0]，第5格为停止标记备用位。
+操作后d=[4,3,1,-4,-3]。
+还原只扫描1到4：a=[4,7,8,4]。
+第5格不属于原数组，不输出也不参与最小值。</div></details><details class="notes"><summary>教师提示</summary>这里第5格初值0用于存更新停止标记，并未定义为原数组延伸到a[5]=0的完整差分。</details></article><article class="slide" id="p17"><div class="meta">差分 / 17 · 30</div><h1>C题：修改成绩后，最低分是多少？</h1><div class="body">洛谷P2367，语文成绩
+输入n、p，随后n个初始成绩。
+p行操作x、y、z，给闭区间[x,y]每人加z。
+所有操作完成后，输出最低成绩。
+n≤5×10^6，p≤n，初始成绩与z≤100。</div><p><a href="https://www.luogu.com.cn/problem/P2367" target="_blank" rel="noopener noreferrer">打开原题与提交入口（需登录）</a></p><details><summary>展开讲解 / 参考答案</summary><div class="answer">采用差分，O(n+p)时间。只保存一份vector&lt;long long&gt;差分，约40MB。
+读入成绩时直接算相邻差，避免另外存a。最后还原并更新最小值。</div></details></article><article class="slide" id="p18"><div class="meta">独立编码 / 18 · 30</div><h1>C题样例与独立编码</h1><div class="body">输入
+4 2
+2 2 5 1
+2 4 3
+1 2 2
+
+输出：4</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">还原结果为4 7 8 4。课堂自编样例。
+先完成差分初始化，再实现两端更新，最后还原。
+最小值初始为LLONG_MAX，不能从0开始。
+完整程序见03_range_add_min.cpp。</div></details><details class="notes"><summary>教师提示</summary>留10分钟独立实现。若90分钟仍未完成，后续改为检查单点、全区间、零次更新，不赶拓展。</details></article><article class="slide" id="p19"><div class="meta">核心验收 / 19 · 30</div><h1>三个问题检查差分是否写对</h1><div class="body">当L=R时，只修改一个位置吗？
+当R=n时，停止标记存在哪里？
+为什么最低分不能初始化为0？
+再说明程序总复杂度。</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">d[L]+=v，d[L+1]-=v，只影响该点。
+存于d[n+1]，数组开n+2；还原只扫描到n。
+所有成绩为正时，min(0,成绩)会错误地保持0。
+每次更新O(1)，构建和还原O(n)，总计O(n+p)。</div></details></article><article class="slide" id="p20"><div class="meta">离散化拓展 / 20 · 30</div><h1>坐标很大时，只保存有变化的位置</h1><div class="body">拓展：有n段涂色区间[L,R)，求总涂色长度。
+重复涂色只计一次。1≤n≤200000。
+0≤L&lt;R≤10^9，输入n，随后n行L R。
+区间采用左闭右开，长度是R-L。
+自编课堂题，没有在线提交入口。</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">保存所有左右端点，排序去重。对压缩下标做差分，在每个相邻坐标段上还原覆盖次数。</div></details></article><article class="slide" id="p21"><div class="meta">离散化拓展 / 21 · 30</div><h1>离散化保留顺序，不保留距离</h1><div class="body">区间[1,4)、[3,7)、[10,12)。
+端点排序：1  3  4  7  10  12
+小段长度：2  1  3  3  2
+小段覆盖：1  2  1  0  1
+涂色长度=2+1+3+2=8。</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">压缩后的下标相差1，只表示相邻端点。
+真实长度始终使用xs[i+1]-xs[i]。
+此题右端点是R，停止标记在R处，不是R+1。</div></details><details class="notes"><summary>教师提示</summary>对照前面离散数组闭区间的R+1。这里计的是连续长度，不是整数点数。</details></article><article class="slide" id="p22"><div class="meta">离散化拓展 / 22 · 30</div><h1>压缩后的差分如何扫描？</h1><div class="body">对每段[L,R)，在压缩L处加1，R处减1。
+先累加到当前坐标，再处理它右边的小段。
+覆盖次数&gt;0，就把真实长度加入答案。</div><pre><code>long long covered = 0, ans = 0;
+for (int i = 0; i + 1 &lt; (int)xs.size(); ++i) {
+    covered += diff[i];
+    if (covered &gt; 0)
+        ans += xs[i+1] - xs[i];
+}</code></pre><details><summary>展开讲解 / 参考答案</summary><div class="answer">完整代码见04_union_length.cpp。构建、二分找下标共O(n log n)，扫描O(n)，空间O(n)。
+样例输入：3 / 1 4 / 3 7 / 10 12，输出8。斜杠表示换行。</div></details></article><article class="slide" id="p23"><div class="meta">课堂收束 / 23 · 30</div><h1>课末：不看代码说清楚</h1><div class="body">pre[i]代表什么？为什么要减pre[L-1]？
+d[R+1]-=v为什么能停止影响？
+大坐标压缩后，真实长度从哪里来？
+今天独立完成了哪一部分，哪里用了提示？</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">核心目标是独立完成前缀统计与差分更新。
+若未进入拓展，不把离散化记为“已完成”。
+本次课后作业待课堂反馈后安排。</div></details><details class="notes"><summary>教师提示</summary>最后8分钟。记录真实表现和卡点，再决定作业与下节内容。备用题仅为课堂储备。</details></article><article class="slide" id="p24"><div class="meta">备用练习 / 24 · 30</div><h1>备用1：二维前缀和统计树木</h1><div class="body">CSES1652，Forest Queries
+n×n网格，星号为树，点为空地。
+q次询问矩形(y1,x1)到(y2,x2)的树数。
+1≤n≤1000，1≤q≤200000。
+输入n、q，n行网格，再给q行四个坐标。</div><p><a href="https://cses.fi/problemset/task/1652" target="_blank" rel="noopener noreferrer">打开原题与提交入口（需登录）</a></p><details><summary>展开讲解 / 参考答案</summary><div class="answer">pre[y][x]表示左上角到(y,x)的矩形树数。
+查询=pre[y2][x2]-pre[y1-1][x2]-pre[y2][x1-1]+pre[y1-1][x1-1]。
+重叠部分减了两次，需要加回一次。O(n²+q)时间，O(n²)空间。</div></details></article><article class="slide" id="p25"><div class="meta">备用练习 / 25 · 30</div><h1>二维前缀：用小网格检查容斥</h1><div class="body">课堂样例输入
+3 2
+*..
+.**
+*.*
+1 1 3 3
+2 2 3 3</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">输出
+5
+3
+构建：pre[y][x]=格子值+pre[y-1][x]+pre[y][x-1]-pre[y-1][x-1]。
+完整程序见05_forest.cpp。先画出两个被减去的矩形，再解释加回左上角。</div></details></article><article class="slide" id="p26"><div class="meta">备用练习 / 26 · 30</div><h1>备用2：餐厅最多同时有几人？</h1><div class="body">CSES1619，Restaurant Customers
+输入n，再给n组到达与离开时刻a、b。
+求任意时刻店内人数的最大值。
+1≤n≤200000，1≤a&lt;b≤10^9。
+原题保证所有到达、离开时刻互不相同。</div><p><a href="https://cses.fi/problemset/task/1619" target="_blank" rel="noopener noreferrer">打开原题与提交入口（需登录）</a></p><details><summary>展开讲解 / 参考答案</summary><div class="answer">把到达记为+1事件，离开记为-1事件，排序后累加并取最大值。
+无需分配10^9大小的数组。O(n log n)时间，O(n)空间。
+课堂样例：3 / 1 4 / 2 6 / 5 8，输出2。
+完整代码见06_customers.cpp。</div></details></article><article class="slide" id="p27"><div class="meta">备用练习 / 27 · 30</div><h1>备用3：含负数的连续段求和</h1><div class="body">CSES1661，Subarray Sums II
+输入n、目标x和n个整数，统计和为x的连续子数组。
+1≤n≤200000，-10^9≤x,a[i]≤10^9。
+课堂样例：4 0 / 1 -1 1 -1，输出4。
+负数会破坏“右端点移动后总和变大”的性质。</div><p><a href="https://cses.fi/problemset/task/1661" target="_blank" rel="noopener noreferrer">打开原题与提交入口（需登录）</a></p><details><summary>展开讲解 / 参考答案</summary><div class="answer">pre[r]-pre[l-1]=x，所以找之前有多少个前缀等于pre[r]-x。
+用map&lt;long long,long long&gt;统计历史前缀频数，初始cnt[0]=1。
+每次先查找再插入，避免x=0时把空区间计入。
+完整代码见07_subarray_sums.cpp。map版本O(n log n)，空间O(n)。</div></details></article><article class="slide" id="p28"><div class="meta">备用练习 / 28 · 30</div><h1>备用4：最长的和为0连续段</h1><div class="body">自编题：输入n及n个整数，输出最长零和子数组长度。
+若没有非空零和子数组，输出0。
+1≤n≤200000，|a[i]|≤10^9。
+输入：6 / 2 -2 3 1 -4 5
+输出：5</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">两个相同前缀之间的区间和为0。
+map记录每个前缀第一次出现的位置，first[0]=0。
+再次遇到同一前缀，当前下标减最早下标，更新最大长度。
+不要覆盖最早位置。完整代码08_longest_zero.cpp。
+O(n log n)时间，O(n)空间，无在线提交入口。</div></details></article><article class="slide" id="p29"><div class="meta">备用练习 / 29 · 30</div><h1>备用5：给范围加分后统计达标人数</h1><div class="body">自编题：输入n、m、T，再给n个初值和m行L R v。
+所有更新结束后，输出值≥T的位置数量。
+1≤n≤200000，0≤m≤200000。
+|初值|、|v|、|T|≤10^9，1≤L≤R≤n。
+输入：4 2 6 / 2 2 5 1 / 2 4 3 / 1 2 2
+输出：2</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">沿用差分，还原时把取最小值改成if(cur&gt;=T) ++ans。
+long long保存差分和cur，O(n+m)时间，O(n)空间。
+完整程序09_threshold.cpp。无在线提交入口。</div></details></article><article class="slide" id="p30"><div class="meta">备用练习 / 30 · 30</div><h1>备用6：闭区间与半开区间找错</h1><div class="body">整数位置上，[2,4]加1：停止标记应放在哪里？
+连续线段[2,4)涂色：长度是多少？
+压缩坐标[2,4,100]后，第二段长多少？
+两段[2,4)、[4,100)的并集长多少？</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">依次为：5；2；96；98。
+整数点数量和连续长度是不同的量。
+说明题意后再决定R+1还是R，不能机械照抄差分模板。</div></details></article></div><div class="progress"><span id="bar"></span></div><nav class="nav" aria-label="课件翻页"><button id="prev">上一页</button><select id="jump" aria-label="选择课件页面"></select><button id="next">下一页</button></nav><section class="resources"><h2>完整参考代码</h2><p>C++17，统一使用 using namespace std;。在线题程序采用标准输入输出。自编题已在课件注明，无提交入口。全部是课堂资料，不作为新布置的作业。</p><a class="button" href="lesson02-reference-codes.zip" download>下载9份参考代码</a><details><summary>01_range_sum.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;map&gt;
+#include &lt;climits&gt;
+#include &lt;string&gt;
+using namespace std;
+using ll = long long;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n,q; cin &gt;&gt; n &gt;&gt; q;
+    vector&lt;ll&gt; pre(n+1,0);
+    for(int i=1;i&lt;=n;++i){ ll x; cin&gt;&gt;x; pre[i]=pre[i-1]+x; }
+    while(q--){ int l,r; cin&gt;&gt;l&gt;&gt;r; cout&lt;&lt;pre[r]-pre[l-1]&lt;&lt;&#x27;\n&#x27;; }
+}</code></pre></details><details><summary>02_breed_count.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;map&gt;
+#include &lt;climits&gt;
+#include &lt;string&gt;
+using namespace std;
+using ll = long long;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n,q; cin&gt;&gt;n&gt;&gt;q;
+    vector&lt;array&lt;int,4&gt;&gt; pre(n+1);
+    for(int i=1;i&lt;=n;++i){
+        int c; cin&gt;&gt;c; pre[i]=pre[i-1]; ++pre[i][c];
+    }
+    while(q--){
+        int l,r; cin&gt;&gt;l&gt;&gt;r;
+        for(int c=1;c&lt;=3;++c)
+            cout&lt;&lt;pre[r][c]-pre[l-1][c]&lt;&lt;(c==3?&#x27;\n&#x27;:&#x27; &#x27;);
+    }
+}</code></pre></details><details><summary>03_range_add_min.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;map&gt;
+#include &lt;climits&gt;
+#include &lt;string&gt;
+using namespace std;
+using ll = long long;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n,p; cin&gt;&gt;n&gt;&gt;p;
+    vector&lt;ll&gt; d(n+2,0);
+    ll previous=0;
+    for(int i=1;i&lt;=n;++i){
+        ll x; cin&gt;&gt;x; d[i]=x-previous; previous=x;
+    }
+    while(p--){ int l,r; ll v; cin&gt;&gt;l&gt;&gt;r&gt;&gt;v; d[l]+=v; d[r+1]-=v; }
+    ll cur=0, ans=LLONG_MAX;
+    for(int i=1;i&lt;=n;++i){ cur+=d[i]; ans=min(ans,cur); }
+    cout&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></details><details><summary>04_union_length.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;map&gt;
+#include &lt;climits&gt;
+#include &lt;string&gt;
+using namespace std;
+using ll = long long;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n; cin&gt;&gt;n;
+    vector&lt;pair&lt;ll,ll&gt;&gt; segments(n);
+    vector&lt;ll&gt; xs;
+    for(auto &amp;s:segments){ cin&gt;&gt;s.first&gt;&gt;s.second; xs.push_back(s.first); xs.push_back(s.second); }
+    sort(xs.begin(),xs.end());
+    xs.erase(unique(xs.begin(),xs.end()),xs.end());
+    vector&lt;int&gt; d(xs.size()+1,0);
+    for(auto s:segments){
+        int l=lower_bound(xs.begin(),xs.end(),s.first)-xs.begin();
+        int r=lower_bound(xs.begin(),xs.end(),s.second)-xs.begin();
+        ++d[l]; --d[r];
+    }
+    ll covered=0, ans=0;
+    for(int i=0;i+1&lt;(int)xs.size();++i){
+        covered+=d[i];
+        if(covered&gt;0) ans+=xs[i+1]-xs[i];
+    }
+    cout&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></details><details><summary>05_forest.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;map&gt;
+#include &lt;climits&gt;
+#include &lt;string&gt;
+using namespace std;
+using ll = long long;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n,q; cin&gt;&gt;n&gt;&gt;q;
+    vector&lt;vector&lt;int&gt;&gt; pre(n+1,vector&lt;int&gt;(n+1,0));
+    for(int y=1;y&lt;=n;++y){
+        string row; cin&gt;&gt;row;
+        for(int x=1;x&lt;=n;++x)
+            pre[y][x]=(row[x-1]==&#x27;*&#x27;)+pre[y-1][x]+pre[y][x-1]-pre[y-1][x-1];
+    }
+    while(q--){
+        int y1,x1,y2,x2; cin&gt;&gt;y1&gt;&gt;x1&gt;&gt;y2&gt;&gt;x2;
+        cout&lt;&lt;pre[y2][x2]-pre[y1-1][x2]-pre[y2][x1-1]+pre[y1-1][x1-1]&lt;&lt;&#x27;\n&#x27;;
+    }
+}</code></pre></details><details><summary>06_customers.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;map&gt;
+#include &lt;climits&gt;
+#include &lt;string&gt;
+using namespace std;
+using ll = long long;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n; cin&gt;&gt;n;
+    vector&lt;pair&lt;ll,int&gt;&gt; events;
+    for(int i=0;i&lt;n;++i){ ll a,b; cin&gt;&gt;a&gt;&gt;b; events.push_back({a,1}); events.push_back({b,-1}); }
+    sort(events.begin(),events.end());
+    int cur=0,ans=0;
+    for(auto e:events){ cur+=e.second; ans=max(ans,cur); }
+    cout&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></details><details><summary>07_subarray_sums.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;map&gt;
+#include &lt;climits&gt;
+#include &lt;string&gt;
+using namespace std;
+using ll = long long;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n; ll target; cin&gt;&gt;n&gt;&gt;target;
+    map&lt;ll,ll&gt; cnt; cnt[0]=1;
+    ll pre=0,ans=0;
+    for(int i=0;i&lt;n;++i){
+        ll x; cin&gt;&gt;x; pre+=x;
+        auto it=cnt.find(pre-target);
+        if(it!=cnt.end()) ans+=it-&gt;second;
+        ++cnt[pre];
+    }
+    cout&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></details><details><summary>08_longest_zero.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;map&gt;
+#include &lt;climits&gt;
+#include &lt;string&gt;
+using namespace std;
+using ll = long long;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n; cin&gt;&gt;n;
+    map&lt;ll,int&gt; first; first[0]=0;
+    ll pre=0; int ans=0;
+    for(int i=1;i&lt;=n;++i){
+        ll x; cin&gt;&gt;x; pre+=x;
+        auto it=first.find(pre);
+        if(it==first.end()) first[pre]=i;
+        else ans=max(ans,i-it-&gt;second);
+    }
+    cout&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></details><details><summary>09_threshold.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;map&gt;
+#include &lt;climits&gt;
+#include &lt;string&gt;
+using namespace std;
+using ll = long long;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n,m; ll target; cin&gt;&gt;n&gt;&gt;m&gt;&gt;target;
+    vector&lt;ll&gt; d(n+2,0); ll prev=0;
+    for(int i=1;i&lt;=n;++i){ ll x; cin&gt;&gt;x; d[i]=x-prev; prev=x; }
+    while(m--){ int l,r; ll v; cin&gt;&gt;l&gt;&gt;r&gt;&gt;v; d[l]+=v; d[r+1]-=v; }
+    ll cur=0; int ans=0;
+    for(int i=1;i&lt;=n;++i){ cur+=d[i]; if(cur&gt;=target) ++ans; }
+    cout&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></details></section><footer>题意为课堂概述，样例为课堂自编。题目约束与提交要求以链接原题为准。课程内容按实际课堂表现调整。</footer></main><script src="lesson02.js"></script></body></html>
