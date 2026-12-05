@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Derek 第2课反馈与作业</title><style>body{margin:0;background:#f5f6fb;color:#24344d;font:17px/1.8 "Microsoft YaHei",sans-serif}main{max-width:960px;margin:auto;padding:28px}article{background:white;padding:28px;margin:24px 0;border-top:4px solid #34458f}a{color:#34458f}h1{font-size:30px}h2{font-size:24px}pre{background:#edf0fa;padding:16px;white-space:pre-wrap}.sample{display:grid;grid-template-columns:1fr 1fr;gap:20px}.feedback{white-space:pre-wrap}summary{cursor:pointer;font-weight:bold} @media(max-width:600px){main{padding:14px}article{padding:18px}.sample{grid-template-columns:1fr}}</style></head><body><main><a href="./#/lesson/2">返回第2课</a><h1>Derek 第2课反馈与作业</h1><p>课程日期：2026年12月4日 · 整理：12月5日</p><p><a href="lesson02-homework.pdf" download>下载PDF作业单</a>　<a href="lesson02-feedback.txt" download>下载微信纯文本反馈</a></p><p>本次作业共2道，均可在洛谷登录后提交。建议合计60至90分钟，可分两次完成。截止时间由老师另行约定。卡住约20分钟可查看一层提示；仍未通过时，发送当前提交记录与卡点即可。</p><p>只需提交平台记录链接或结果截图。提交前确认选中正确的.cpp文件，使用平台支持的C++17或更新版本，并运行题目样例。不要求另交自测报告、额外测试数据或书面题解。</p><details><summary>课堂总结与学生表现</summary><div class="feedback">Derek 第2次正式课课堂反馈
+
+课堂内容
+本节课从作业订正开始，重点巩固前缀和，并学习差分与离散化。
+
+1. 作业复盘：复习排序后统计不同数值、排序加双指针匹配公寓，以及用map统计A-B数对。重点检查重复值计数，并用1LL提升乘法类型，避免中间结果溢出。
+2. 前缀和：订正数组容量、查询边界和数据类型问题，明确1下标闭区间查询使用pre[r]-pre[l-1]。完成奶牛品种计数题，学习用三份前缀和或二维vector统计各品种数量。
+3. 差分：理解区间整体加值时，内部相邻差不变，只需修改两个端点。对[l,r]加v，执行d[l]+=v、d[r+1]-=v，最后累加还原数组，将批量更新优化到O(n+p)。
+4. 离散化：学习只记录大坐标中的关键端点，并用排序事件或map累计覆盖次数。计算涂色长度时，使用相邻原坐标的差，理解“保留顺序、不保留距离”。
+5. 提交流程：练习确认当前源文件、编译运行、选择.cpp文件上传，减少运行旧文件、换行符和作用域错误。
+
+学生表现
+Derek能跟上主要算法思路，也愿意主动口述解法。前缀和与双指针的理解逐渐稳定，奶牛品种计数题在调试后通过，工具使用也更熟练。
+
+接下来还需要多练习完整写题。主要加强数据类型、数组边界，以及分号、换行符、大括号等细节。差分理解较快，离散化还需要独立实现一道完整题，尤其要说清楚每一段长度对应哪一段覆盖次数。
+
+课后安排
+1. 洛谷P2367《语文成绩》：独立完成差分更新，输出所有更新后的最低成绩。
+2. 洛谷P1496《火烧赤壁》：用map记录端点变化，计算区间覆盖总长度。
+两题均可在线提交，交平台提交记录链接或结果截图即可。提交前确认文件正确并运行题目样例，不要求额外构造测试或提交自测报告。其余课上旧题只复习。
+
+类型提醒
+继续使用long long或using ll = long long;，根据范围选择类型。课堂提到的#define int long long不作为本次作业要求，它会全局替换类型，增加内存占用，也可能影响接口匹配；运行速度是否受影响需看具体程序。
+</div></details><h2>课堂旧题复习</h2><p>已讲过的不同数计数、公寓匹配、A-B数对和奶牛品种计数，只复习订正思路与代码，不重复要求提交。当前两道作业用于独立巩固差分与离散化。</p><article><h2>01 语文成绩</h2><p>在线必做 · 建议25至40分钟</p><p><a href="https://www.luogu.com.cn/problem/P2367" target="_blank" rel="noopener">洛谷 P2367 原题与提交入口（需登录）</a></p><p>输入n、p，接着输入n个初始成绩，再输入p行x、y、z。每次给闭区间[x,y]内的每个成绩增加z。所有操作结束后，只输出最低成绩。</p><p>n最大为5×10^6，p≤n，初始成绩及每次增量z≤100。完整约束以原题为准。</p><div class="sample"><div>自编样例输入<pre>4 2
+2 2 5 1
+2 4 3
+1 2 2</pre></div><div>样例输出<pre>4</pre></div></div><p>最终成绩为4、7、8、4，最低分为4。这里求最低值，不是输出整个数组。</p><p><strong>实现要求：</strong>独立写完整程序，使用差分数组。读入初值时构造差分，记录所有端点更新，最后还原并求最小值。目标时间O(n+p)，空间O(n)。</p><details><summary>分层提示，先独立尝试</summary><ol><li>d[i]=a[i]-a[i-1]，约定a[0]=0。</li><li>闭区间更新在x处加z，在y+1处减z；数组开n+2。</li><li>只还原下标1至n。最小值从第一项或足够大的值开始，不能初始化为0。</li><li>大数据下只保留一份差分数组即可。若使用vector&lt;long long&gt;，约需40MB，避免无必要地同时保存多份数组。</li></ol></details></article><article><h2>02 火烧赤壁</h2><p>在线必做 · 建议35至50分钟</p><p><a href="https://www.luogu.com.cn/problem/P1496" target="_blank" rel="noopener">洛谷 P1496 原题与提交入口（需登录）</a></p><p>输入n，再输入n组起点a与终点b。每段区间为左闭右开[a,b)，求所有区间并集的总长度，重叠部分只计算一次。</p><p>1≤n≤20000，-2^31≤a<b<2^31，题目保证答案小于2^31。坐标可以为负数。仍使用long long存坐标与长度，避免两个远隔端点相减时溢出。</p><div class="sample"><div>自编样例输入<pre>3
+1 4
+3 7
+10 12</pre></div><div>样例输出<pre>8</pre></div></div><p>前两段合并为[1,7)，长6；另有[10,12)，长2，总长度为8。样例为课堂自编，符合原题格式。</p><p><strong>实现要求：</strong>本次用map<long long, long long>实现课堂方法。先汇总diff[a]++、diff[b]--，再按坐标递增遍历。目标时间O(n log n)，空间O(n)。先独立尝试，不直接照抄课堂代码。</p><details><summary>分层提示，先独立尝试</summary><ol><li>同一坐标的变化量应合并，map的+=操作可以自然完成。</li><li>从第二个端点开始：先用更新前的覆盖次数判断[prev,pos)是否被覆盖，再累加当前端点的delta。</li><li>若覆盖次数&gt;0，就把pos-prev加到答案。随后更新覆盖次数与prev。第一次遇到端点只初始化，不计算前面的长度。</li><li>本题是[a,b)，停止标记在b，不是b+1。最后一个端点处理后覆盖次数回到0，右侧没有新的覆盖段。</li></ol></details></article><p>代码统一使用 using namespace std;，按需要声明long long或using ll = long long;，不要求使用全局类型替换宏。本作业单不附完整答案。</p><a href="lesson02.html">回看课堂课件</a></main></body></html>
