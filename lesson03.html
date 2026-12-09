@@ -1,0 +1,319 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Derek 第3课 · 区间合并与滑动窗口</title><style>
+:root{--ink:#20304b;--blue:#34458f;--muted:#65728a;--paper:#f5f6fb;--line:#dce1ee}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Microsoft YaHei",system-ui,sans-serif;line-height:1.65}a{color:var(--blue)}header{padding:16px 4vw;background:white;border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:center;flex-wrap:wrap}header strong{margin-right:auto}button,select,.button{font:inherit;padding:8px 14px;border:1px solid var(--line);background:white;border-radius:5px;color:var(--blue);cursor:pointer;text-decoration:none}button:disabled{opacity:.4;cursor:default}main{max-width:1180px;margin:32px auto;padding:0 24px}.slide{background:white;padding:40px 50px;min-height:590px;border-top:5px solid var(--blue);box-shadow:0 8px 35px #24346a0a}h1{font-size:clamp(25px,3.2vw,40px);line-height:1.25;margin:14px 0 28px}h2{font-size:25px}.meta{color:var(--muted);font-size:14px}.body{white-space:pre-line;font-size:clamp(17px,2vw,25px)}pre{white-space:pre;overflow:auto;background:#f1f3fa;padding:20px;font:clamp(13px,1.45vw,19px)/1.6 Consolas,monospace;border-left:3px solid #9ba9dc}details{margin:18px 0;padding:12px 0;border-top:1px solid var(--line)}summary{cursor:pointer;color:var(--blue);font-weight:600}.answer{white-space:pre-wrap;font:18px/1.7 "Microsoft YaHei",sans-serif;margin:14px 0}.notes{color:var(--muted);font-size:15px}.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0}.nav select{max-width:60%}.progress{height:4px;background:#e1e5f0;margin-top:16px}.progress span{display:block;height:100%;background:var(--blue)}.resources{padding:26px 0}.resources pre{font-size:15px}.tip{padding:16px 20px;border-left:3px solid var(--blue);background:#edf0fa}.all .slide{margin-bottom:26px;min-height:0}.all .nav,.all .progress{display:none}:focus-visible{outline:3px solid #d28a28;outline-offset:3px}footer{color:var(--muted);font-size:13px;padding:30px 0}body:fullscreen{overflow:auto} @media(max-width:650px){main{padding:0 12px;margin:18px auto}.slide{padding:24px 20px;min-height:0}header{gap:8px}.body{font-size:18px}.nav select{max-width:50%;font-size:12px}}@media print{header,.nav,.progress,.resources,.tip,footer{display:none}main{margin:0;max-width:none;padding:0}.slide{display:block!important;box-shadow:none;page-break-after:always;padding:20px;min-height:0}.body{font-size:18px}pre{font-size:14px;white-space:pre-wrap}.notes{display:none}details:not([open]){display:none}h1{font-size:28px}}
+</style></head><body><header><strong>Derek USACO · 第3课 · 2小时</strong><a href="./#/lesson/3">返回课程网站</a><button id="view">连续阅读</button><button id="full">全屏投屏</button><button id="print">打印课件</button></header><main><p class="tip">主线：作业订正、区间合并、正整数滑动窗口。电影节贪心及4道备用练习按进度选讲。新作业待课后反馈后安排。</p><div id="slides"><article class="slide" id="p1"><div class="meta">开场 / 1 · 29</div><h1>区间合并与滑动窗口</h1><div class="body">Derek USACO 第3次正式课
+120分钟
+从作业订正到独立实现</div><details class="notes"><summary>教师提示</summary>未指定上课日期，因此不预填日期。延续前两课的文字与代码版式。实际作业完成情况尚未提供，先看代码再讲评。</details></article><article class="slide" id="p2"><div class="meta">课堂安排 / 2 · 29</div><h1>本课路线与完成目标</h1><div class="body">0–20分钟：差分与map作业讲评
+20–45分钟：pair、排序与区间合并
+45–65分钟：固定窗口与连续子数组
+65–100分钟：正整数滑动窗口，独立编码
+100–112分钟：巩固或电影节贪心拓展
+112–120分钟：口述复盘</div><details class="notes"><summary>教师提示</summary>若作业仍卡在差分还原，前20分钟只修一个关键错误。区间合并与主窗口题优先，电影节及备用题可顺延。首轮65小时预算不改，本次实际2小时。</details></article><article class="slide" id="p3"><div class="meta">作业复盘 / 3 · 29</div><h1>作业讲评：语文成绩</h1><div class="body">先展示当前代码或提交记录。
+最终要输出的是整个数组，还是最低成绩？
+为什么d要开n+2？
+为什么最小值不能从0开始？</div><p><a href="https://www.luogu.com.cn/problem/P2367" target="_blank" rel="noopener">原题与提交入口（需登录）</a></p><details><summary>展开讲解 / 参考答案</summary><div class="answer">只输出最低成绩。d[n+1]存放末尾区间更新的停止标记，还原只扫描1至n。所有成绩为正时，最小值从0开始会一直错误地保持0。
+时间O(n+p)，空间O(n)。先检查文件是否正确，再看差分与最小值逻辑。</div></details><details class="notes"><summary>教师提示</summary>不预设作业已AC。只核对实际遇到的问题，不重新完整讲解所有差分知识。</details></article><article class="slide" id="p4"><div class="meta">作业复盘 / 4 · 29</div><h1>作业讲评：火烧赤壁</h1><div class="body">map按坐标顺序保存变化量。
+处理当前端点pos之前，active代表哪段覆盖次数？
+输入：3 / 1 4 / 3 7 / 10 12
+答案应为8。斜杠表示换行。</div><p><a href="https://www.luogu.com.cn/problem/P1496" target="_blank" rel="noopener">原题与提交入口（需登录）</a></p><details><summary>展开讲解 / 参考答案</summary><div class="answer">active代表[prev,pos)的覆盖次数。先用旧active判断这段是否贡献pos-prev，再加当前delta。
+不要先更新active再算左侧段长。坐标、prev和答案使用long long。
+原题是左闭右开，右端点用diff[r]--，不加1。</div></details><details class="notes"><summary>教师提示</summary>源题范围允许负坐标。完整map参考见01_union_map.cpp，课堂上先让学生修自己的版本。</details></article><article class="slide" id="p5"><div class="meta">区间合并 / 5 · 29</div><h1>pair：把一个区间存成一个整体</h1><div class="body">pair&lt;long long,long long&gt;表示一组左右端点。
+first是左端点，second是右端点。
+vector&lt;pair&lt;ll,ll&gt;&gt;保存全部区间。
+默认sort先比first，相同时再比second。</div><pre><code>using ll = long long;
+vector&lt;pair&lt;ll,ll&gt;&gt; seg(n);
+for (auto &amp;p : seg)
+    cin &gt;&gt; p.first &gt;&gt; p.second;
+sort(seg.begin(), seg.end());</code></pre><details><summary>展开讲解 / 参考答案</summary><div class="answer">auto &amp;p里的&amp;让p引用原元素，读入才会写回数组。若写auto p，会修改副本。
+例如(3,8)、(1,5)、(1,2)排序后为(1,2)、(1,5)、(3,8)。</div></details></article><article class="slide" id="p6"><div class="meta">区间合并 / 6 · 29</div><h1>同一道覆盖长度题，换一种扫描法</h1><div class="body">把区间按左端点从小到大排序。
+维护当前合并区间[L,R)。
+下一个区间[l,r)若与它相接或重叠，扩展R。
+若中间出现空隙，结算当前段，再开新段。</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">若l&lt;=R，令R=max(R,r)。否则把R-L加入答案，再令L=l、R=r。
+最后一段必须在循环结束后结算。
+时间O(n log n)，空间O(n)，排序后的扫描O(n)。</div></details></article><article class="slide" id="p7"><div class="meta">区间合并 / 7 · 29</div><h1>手算：包含、相接与空隙</h1><div class="body">排序后：[1,5)、[2,3)、[5,7)、[10,12)。
+从[1,5)开始，分别处理后三段。
+遇到包含区间，R会变小吗？
+遇到相接区间，合并是否影响总长度？</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">R不会变小，始终使用max(R,r)。
+[1,5)与[5,7)合并后长6，等于4+2。
+遇到[10,12)时先加6，再记录新区间，最后补加2，答案8。</div></details></article><article class="slide" id="p8"><div class="meta">区间合并 / 8 · 29</div><h1>核心代码：结算时机要明确</h1><div class="body">保证n≥1，先用第一段初始化L、R。
+循环内只在出现空隙时结算。
+循环外再结算最后一个合并段。</div><pre><code>ll L=seg[0].first, R=seg[0].second, ans=0;
+for (int i=1; i&lt;n; ++i) {
+    auto [l,r]=seg[i];
+    if (l&lt;=R) R=max(R,r);
+    else { ans+=R-L; L=l; R=r; }
+}
+ans+=R-L;</code></pre><details><summary>展开讲解 / 参考答案</summary><div class="answer">auto [l,r]是C++17结构化绑定，拆出这一对的两个值。
+完整代码02_union_merge.cpp，可提交到P1496。不要用ans+=r-l逐段累加，那会重复计算重叠部分。</div></details></article><article class="slide" id="p9"><div class="meta">区间合并 / 9 · 29</div><h1>为什么结束的合并段可以结算？</h1><div class="body">当下一个左端点l&gt;R时，当前段与它之间有空隙。
+后续区间的左端点都不小于l。
+因此后面也不会再连回当前[L,R)。
+当前段已经完整，可以加入答案。</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">扫描不变量：已经结算的段互不重叠，且不会被未来区间延长。当前[L,R)是尚未结算的合并段。
+区间包含时使用max，确保维护最远右端点。</div></details></article><article class="slide" id="p10"><div class="meta">课堂练习 / 10 · 29</div><h1>小练习：两处错误会怎样漏算？</h1><div class="body">请用下面两组输入检查代码。
+A：2 / 1 10 / 2 3
+B：2 / 1 2 / 5 8
+先预测正确答案，再指出错误。</div><pre><code>if (l &lt;= R) R = r;
+else { ans += R-L; L=l; R=r; }
+// 循环结束后直接输出ans</code></pre><details><summary>展开讲解 / 参考答案</summary><div class="answer">A应为9，直接R=r会缩短原区间。B应为4，未补最后一段会只得到1。
+修正为R=max(R,r)，循环结束后ans+=R-L。</div></details></article><article class="slide" id="p11"><div class="meta">滑动窗口 / 11 · 29</div><h1>连续子数组必须保留原顺序</h1><div class="body">现在研究原数组中连续的一段a[l..r]。
+例如[2,5,1]中，[2,1]不是连续子数组。
+不能先排序：排序会改变哪些元素相邻。
+窗口用两个下标圈住当前连续段。</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">配对计数与覆盖长度可以按需要排序，本题的连续性依赖原顺序。
+窗口的增删发生在左右端点，每次更新当前区间的信息。</div></details></article><article class="slide" id="p12"><div class="meta">固定窗口 / 12 · 29</div><h1>热身：长度固定为k，最大和是多少？</h1><div class="body">输入n、k及n个整数，输出长度恰为k的最大连续段和。
+1≤k≤n≤200000，|a[i]|≤10^9。
+自编题：输入 5 3 / 2 -1 4 3 -2
+三个窗口的和是多少？</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">窗口和依次为5、6、5，答案6。
+固定长度滑动不依赖元素为正，即使有负数也成立。
+先算第一段，再每次加入新元素、减去离开的元素。无在线提交入口。</div></details></article><article class="slide" id="p13"><div class="meta">固定窗口 / 13 · 29</div><h1>固定窗口：每次只变动两个元素</h1><div class="body">新窗口与旧窗口共享k-1个元素。
+维护sum，无需重新遍历整段。
+答案从首个窗口初始化，兼容全负数。</div><pre><code>ll sum=0;
+for(int i=0;i&lt;k;++i) sum+=a[i];
+ll ans=sum;
+for(int r=k;r&lt;n;++r){
+    sum+=a[r]-a[r-k];
+    ans=max(ans,sum);
+}</code></pre><details><summary>展开讲解 / 参考答案</summary><div class="answer">时间O(n)，保存数组O(n)。完整代码03_fixed_window.cpp。
+若a用int存储，a[r]-a[r-k]也可能在赋给long long之前溢出；本课a统一使用long long。</div></details></article><article class="slide" id="p14"><div class="meta">正整数窗口 / 14 · 29</div><h1>主问题：和为x的连续段有几个？</h1><div class="body">CSES1660，Subarray Sums I
+输入n、x，再输入n个正整数。
+统计元素和恰好等于x的非空连续子数组数量。
+1≤n≤200000，1≤x,a[i]≤10^9。
+关键词：所有元素严格大于0。</div><p><a href="https://cses.fi/problemset/task/1660" target="_blank" rel="noopener">原题与提交入口（需登录）</a></p><details class="notes"><summary>教师提示</summary>课堂中文概述。登录CSES后可提交。既不排序，也不把子数组当成任意子序列。</details></article><article class="slide" id="p15"><div class="meta">正整数窗口 / 15 · 29</div><h1>主问题样例：先列出所有答案</h1><div class="body">课堂自编样例输入
+5 5
+1 4 2 3 5
+
+按1下标列出和为5的连续段。</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">输出3，分别是[1,2]、[3,4]、[5,5]。
+[1,4]包含了中间两个元素，不能只把端点值相加。</div></details></article><article class="slide" id="p16"><div class="meta">正整数窗口 / 16 · 29</div><h1>从暴力到窗口，关键是单调性</h1><div class="body">暴力枚举左右端点并累加，时间O(n²)。
+所有元素为正时，右端点扩展会让和变大。
+左端点右移会让和变小。
+因此和太大时，可持续删除左端元素。</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">前缀和能把某个区间求和变成O(1)，但仍有O(n²)个区间，不能单靠前缀和解决本题。
+只要当前sum&gt;x，固定左端点的未来更长窗口也不可能等于x，可以舍弃这个左端点。</div></details></article><article class="slide" id="p17"><div class="meta">正整数窗口 / 17 · 29</div><h1>每次加入右端点，再收缩左端点</h1><div class="body">用闭区间[l,r]表示当前窗口。
+先sum+=a[r]。
+当sum&gt;x时，不断减去a[l]并增加l。
+收缩结束后，若sum==x，答案加1。</div><pre><code>int l=0; ll sum=0, ans=0;
+for(int r=0;r&lt;n;++r){
+    sum+=a[r];
+    while(l&lt;=r &amp;&amp; sum&gt;x) sum-=a[l++];
+    if(sum==x) ++ans;
+}</code></pre><details><summary>展开讲解 / 参考答案</summary><div class="answer">单个元素大于x时，可能收缩为空窗口l=r+1，sum=0。因为x&gt;0，空窗口不会被计数。
+完整代码04_subarray_sum.cpp。</div></details></article><article class="slide" id="p18"><div class="meta">正整数窗口 / 18 · 29</div><h1>手算：跟踪l、r与sum</h1><div class="body">a=[1,4,2,3,5]，x=5，使用0下标。
+r=0：sum=1，l=0
+r=1：sum=5，计数一次
+r=2：加入2后怎样移动l？
+r=3与r=4结束时分别是什么窗口？</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">r=2：sum=7，先删1得到6，再删4得到2，l=2。
+r=3：sum=5，窗口[2,3]，计数一次。
+r=4：sum=10，删2得到8，再删3得到5，l=4，计数一次。
+总计3。</div></details></article><article class="slide" id="p19"><div class="meta">正确性 / 19 · 29</div><h1>为什么每个r最多只加一次？</h1><div class="body">固定r，左端点每右移一次都会减去正数。
+因此不同左端点对应的和严格不同。
+和为x的左端点最多只有一个。
+本题可以在每轮末尾用一次if计数。</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">不漏：被丢弃的左端点在当时和已大于x，之后加正数只会更大。
+不重：每个子数组按其唯一右端点计数一次。
+若允许0或负数，以上依据需要重新检查。</div></details></article><article class="slide" id="p20"><div class="meta">复杂度 / 20 · 29</div><h1>嵌套循环也可以是O(n)</h1><div class="body">r从0到n-1，只前进n次。
+l只向右移动，总共最多n次。
+while不会为每个r都从0重新开始。
+总时间O(n)，保存输入需要O(n)空间。</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">关键是统计两个指针的总移动次数，而不是只看循环嵌套层数。
+本题正整数条件下答案至多n，sum仍可能很大。统一用long long维护sum和ans，便于变式。</div></details></article><article class="slide" id="p21"><div class="meta">独立编码 / 21 · 29</div><h1>独立编码：先从空文件开始</h1><div class="body">留15分钟完成CSES1660。
+先写读入与变量初值，再写扩展、收缩、计数。
+提交前确认文件正确，并运行样例。
+最后解释为什么这里不能先sort。</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">提示1：sum始终对应当前窗口。
+提示2：收缩必须用while，可能一次删去多个元素。
+提示3：if(sum==x)放在收缩之后。
+未通过时先看一个失败输入，不立即替换整份代码。</div></details><details class="notes"><summary>教师提示</summary>若100分钟时仍未独立完成，取消电影节拓展，继续检查边界和代码。</details></article><article class="slide" id="p22"><div class="meta">反例检查 / 22 · 29</div><h1>限制改变后，模板还能用吗？</h1><div class="body">允许0：a=[0,0]，x=0，共有几个合法段？
+允许负数：a=[3,-1]，x=2，有没有合法段？
+固定窗口长度时，负数是否仍可使用滚动和？</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">[0,0]有3个非空零和段，同一右端点可对应多个左端点，原计数模板不能直接用。
+[3,-1]整体和为2，原窗口会提前删掉3，从而漏解。
+固定长度滚动和仍成立。含负数的和为x计数可用前缀和+map频次，作为后续专题。</div></details></article><article class="slide" id="p23"><div class="meta">课堂收束 / 23 · 29</div><h1>本课复盘：先说清楚维护的量</h1><div class="body">区间合并：当前[L,R)为什么不能被缩短？
+固定窗口：加入和移出的分别是哪一项？
+正整数窗口：为什么左端点可以不回头？
+本次哪些步骤独立完成，哪些使用了提示？</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">本课目标：独立写出合并扫描和正整数窗口，并解释条件与复杂度。
+作业待课后反馈后安排，以下题目只是课堂备用，不自动成为作业。</div></details></article><article class="slide" id="p24"><div class="meta">贪心拓展 / 24 · 29</div><h1>拓展：最多完整看几场电影？</h1><div class="body">CSES1629，Movie Festival
+输入n，再给n组开始a与结束b。
+求最多能完整观看多少场，不能同时看两场。
+上一场结束时可以立即开始下一场。
+1≤n≤200000，1≤a&lt;b≤10^9。</div><p><a href="https://cses.fi/problemset/task/1629" target="_blank" rel="noopener">原题与提交入口（需登录）</a></p><details><summary>展开讲解 / 参考答案</summary><div class="answer">按结束时间升序排序，依次选择开始时间不早于当前结束时间的电影。
+自编样例：4 / 1 3 / 2 5 / 3 4 / 4 6，输出3。
+完整代码05_movie_festival.cpp，O(n log n)。</div></details></article><article class="slide" id="p25"><div class="meta">贪心拓展 / 25 · 29</div><h1>最早结束，给后续留下更多时间</h1><div class="body">考虑一个最优方案的第一场电影F。
+设所有可选电影中最早结束的是E。
+把F换成E，结束时间不会变晚。
+原方案后面的电影仍能照常观看。
+所以总存在一个最优方案以E开始。</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">选完E后，对剩余可参加电影重复同样论证。
+反例：按最早开始选[1,10)会错过[2,3)、[3,4)、[4,5)。
+结束时间相同，选任意一个当前可行的即可。</div></details></article><article class="slide" id="p26"><div class="meta">备用练习 / 26 · 29</div><h1>备用1：最短的达标连续段</h1><div class="body">自编题，输入n、T及n个正整数。
+求和至少为T的最短非空连续段长度，无解输出0。
+n≤200000，1≤T≤10^14，1≤a[i]≤10^9。
+输入：5 7 / 2 3 1 2 4
+输出：3</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">右端扩展后，在sum&gt;=T时先记录长度，再删除左端元素，尝试缩短。
+本题收缩条件为“已经达标”，与主问题“超过目标”不同。
+O(n)时间，代码06_min_length.cpp，无在线提交入口。</div></details></article><article class="slide" id="p27"><div class="meta">备用练习 / 27 · 29</div><h1>备用2：和不超过S的连续段数量</h1><div class="body">自编题，输入n、S及n个正整数。
+统计和≤S的非空连续子数组数量。
+n≤200000，1≤S≤10^14，1≤a[i]≤10^9。
+输入：3 3 / 1 2 1
+输出：5</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">先收缩至sum&lt;=S，再增加r-l+1。此时以r结尾、左端点在l到r之间的段均合法。
+若窗口为空，r-l+1=0。
+答案最多n(n+1)/2，必须用long long。O(n)，代码07_at_most.cpp。</div></details></article><article class="slide" id="p28"><div class="meta">备用练习 / 28 · 29</div><h1>备用3：最长不重复的连续歌单</h1><div class="body">CSES1141，Playlist
+输入n及n个歌曲编号，求连续且无重复的最长段。
+1≤n≤200000，1≤编号≤10^9。
+自编样例：6 / 1 2 1 3 2 4
+输出：4，对应1 3 2 4。</div><p><a href="https://cses.fi/problemset/task/1141" target="_blank" rel="noopener">原题与提交入口（需登录）</a></p><details><summary>展开讲解 / 参考答案</summary><div class="answer">map记录每个编号最近出现的位置。再次遇到x时，l=max(l,last[x]+1)。
+更新last[x]=r，答案取max(ans,r-l+1)。
+不能让l向左回退。map版本O(n log n)，代码08_playlist.cpp。</div></details></article><article class="slide" id="p29"><div class="meta">备用练习 / 29 · 29</div><h1>备用4：滑动窗口代码找错</h1><div class="body">固定长度最大和，初始ans=0，遇到全负数会怎样？
+正整数和为x，只用if(sum&gt;x)删除一次够吗？
+不重复歌单直接l=last[x]+1，可能发生什么？</div><details><summary>展开讲解 / 参考答案</summary><div class="answer">全负数时答案也为负，初始0会给出不存在的答案。
+[1,4,2]、x=5，最后一轮需要连续删1和4，因此用while。
+歌单[1,2,2,1]处理最后的1时，旧位置已在窗口外，l不能退回1，必须取max。</div></details></article></div><div class="progress"><span id="bar"></span></div><nav class="nav" aria-label="课件翻页"><button id="prev">上一页</button><select id="jump" aria-label="选择课件页面"></select><button id="next">下一页</button></nav><section class="resources"><h2>完整参考代码</h2><p>C++17，统一使用 using namespace std;。在线题采用标准输入输出，自编题无在线提交入口。这里是课堂参考资料，不是新布置的作业。</p><a class="button" href="lesson03-reference-codes.zip" download>下载8份参考代码</a><details><summary>01_union_map.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;map&gt;
+#include &lt;utility&gt;
+using namespace std;
+using ll = long long;
+
+int main(){
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n; cin&gt;&gt;n;
+    map&lt;ll,ll&gt; diff;
+    for(int i=0;i&lt;n;++i){ ll l,r; cin&gt;&gt;l&gt;&gt;r; ++diff[l]; --diff[r]; }
+    ll active=0,ans=0,prev=0; bool first=true;
+    for(auto [pos,delta]:diff){
+        if(!first &amp;&amp; active&gt;0) ans+=pos-prev;
+        active+=delta; prev=pos; first=false;
+    }
+    cout&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></details><details><summary>02_union_merge.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;map&gt;
+#include &lt;utility&gt;
+using namespace std;
+using ll = long long;
+
+int main(){
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n; cin&gt;&gt;n;
+    vector&lt;pair&lt;ll,ll&gt;&gt; seg(n);
+    for(auto &amp;p:seg) cin&gt;&gt;p.first&gt;&gt;p.second;
+    sort(seg.begin(),seg.end());
+    ll L=seg[0].first,R=seg[0].second,ans=0;
+    for(int i=1;i&lt;n;++i){
+        auto [l,r]=seg[i];
+        if(l&lt;=R) R=max(R,r);
+        else {ans+=R-L;L=l;R=r;}
+    }
+    ans+=R-L;cout&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></details><details><summary>03_fixed_window.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;map&gt;
+#include &lt;utility&gt;
+using namespace std;
+using ll = long long;
+
+int main(){
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n,k;cin&gt;&gt;n&gt;&gt;k;
+    vector&lt;ll&gt;a(n);for(ll &amp;x:a)cin&gt;&gt;x;
+    ll sum=0;for(int i=0;i&lt;k;++i)sum+=a[i];
+    ll ans=sum;
+    for(int r=k;r&lt;n;++r){sum+=a[r]-a[r-k];ans=max(ans,sum);}
+    cout&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></details><details><summary>04_subarray_sum.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;map&gt;
+#include &lt;utility&gt;
+using namespace std;
+using ll = long long;
+
+int main(){
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;ll x;cin&gt;&gt;n&gt;&gt;x;
+    vector&lt;ll&gt;a(n);for(ll &amp;v:a)cin&gt;&gt;v;
+    int l=0;ll sum=0,ans=0;
+    for(int r=0;r&lt;n;++r){
+        sum+=a[r];
+        while(l&lt;=r &amp;&amp; sum&gt;x)sum-=a[l++];
+        if(sum==x)++ans;
+    }
+    cout&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></details><details><summary>05_movie_festival.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;map&gt;
+#include &lt;utility&gt;
+using namespace std;
+using ll = long long;
+
+int main(){
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;cin&gt;&gt;n;
+    vector&lt;pair&lt;ll,ll&gt;&gt; movies(n);
+    for(auto &amp;p:movies)cin&gt;&gt;p.second&gt;&gt;p.first; // store end, start
+    sort(movies.begin(),movies.end());
+    ll end=0;int ans=0; // original problem has positive times
+    for(auto [finish,start]:movies){
+        if(start&gt;=end){++ans;end=finish;}
+    }
+    cout&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></details><details><summary>06_min_length.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;map&gt;
+#include &lt;utility&gt;
+using namespace std;
+using ll = long long;
+
+int main(){
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;ll target;cin&gt;&gt;n&gt;&gt;target;
+    vector&lt;ll&gt;a(n);for(ll &amp;x:a)cin&gt;&gt;x;
+    int l=0,ans=n+1;ll sum=0;
+    for(int r=0;r&lt;n;++r){
+        sum+=a[r];
+        while(l&lt;=r &amp;&amp; sum&gt;=target){ans=min(ans,r-l+1);sum-=a[l++];}
+    }
+    cout&lt;&lt;(ans==n+1?0:ans)&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></details><details><summary>07_at_most.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;map&gt;
+#include &lt;utility&gt;
+using namespace std;
+using ll = long long;
+
+int main(){
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;ll limit;cin&gt;&gt;n&gt;&gt;limit;
+    vector&lt;ll&gt;a(n);for(ll &amp;x:a)cin&gt;&gt;x;
+    int l=0;ll sum=0,ans=0;
+    for(int r=0;r&lt;n;++r){
+        sum+=a[r];
+        while(l&lt;=r &amp;&amp; sum&gt;limit)sum-=a[l++];
+        ans+=r-l+1;
+    }
+    cout&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></details><details><summary>08_playlist.cpp</summary><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;map&gt;
+#include &lt;utility&gt;
+using namespace std;
+using ll = long long;
+
+int main(){
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;cin&gt;&gt;n;
+    map&lt;ll,int&gt; last;
+    int l=0,ans=0;
+    for(int r=0;r&lt;n;++r){
+        ll x;cin&gt;&gt;x;
+        auto it=last.find(x);
+        if(it!=last.end())l=max(l,it-&gt;second+1);
+        last[x]=r;ans=max(ans,r-l+1);
+    }
+    cout&lt;&lt;ans&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></details></section><footer>样例除特别说明外为课堂自编。原题约束以提交页为准。</footer></main><script src="lesson03.js"></script></body></html>
